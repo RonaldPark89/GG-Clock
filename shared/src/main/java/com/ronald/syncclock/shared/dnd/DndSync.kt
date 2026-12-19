@@ -6,11 +6,10 @@ import android.content.Context
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
-import com.google.android.gms.wearable.Wearable
 import com.ronald.syncclock.shared.model.DndState
+import com.ronald.syncclock.shared.sync.DataLayer
 import com.ronald.syncclock.shared.sync.SyncCodec
 import com.ronald.syncclock.shared.sync.SyncPaths
-import kotlinx.coroutines.tasks.await
 
 /**
  * Two-way Do Not Disturb sync between phone and watch.
@@ -61,14 +60,7 @@ object DndSync {
         prefs.edit { putLong(KEY_LAST_CHANGE_AT, now) }
         val payload = SyncCodec.encode(DndState(filter = filter, changedAt = now))
 
-        val nodes = Wearable.getNodeClient(context).connectedNodes.await()
-        val messages = Wearable.getMessageClient(context)
-        if (nodes.isEmpty()) Log.i(TAG, "No connected device; DND change not sent")
-        for (node in nodes) {
-            runCatching { messages.sendMessage(node.id, SyncPaths.DND_CHANGED, payload).await() }
-                .onSuccess { Log.i(TAG, "Sent filter=$filter to ${node.displayName}") }
-                .onFailure { Log.w(TAG, "Send to ${node.displayName} failed", it) }
-        }
+        DataLayer.sendToAll(context, SyncPaths.DND_CHANGED, payload)
     }
 
     /** Applies a DND change received from the other device. */

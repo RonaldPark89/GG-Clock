@@ -2,7 +2,21 @@
 <!-- Merged into both the phone and wear apps. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- DND sync -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- Alarms and timers -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application>
         <!-- Kept bound by the system once notification access is granted;
@@ -17,17 +31,40 @@
             </intent-filter>
         </service>
 
-        <!-- Receives DND changes from the other device. -->
+        <!-- Receives messages and replicated state from the other device. -->
         <service
-            android:name="com.ronald.syncclock.shared.dnd.DndMessageService"
+            android:name="com.ronald.syncclock.shared.sync.SyncListenerService"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/syncclock/dnd"
+                    android:pathPrefix="/syncclock"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/syncclock"
                     android:scheme="wear" />
             </intent-filter>
         </service>
+
+        <service
+            android:name="com.ronald.syncclock.shared.ring.RingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name="com.ronald.syncclock.shared.core.SyncClockReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

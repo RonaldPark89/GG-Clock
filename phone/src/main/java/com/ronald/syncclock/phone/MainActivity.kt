@@ -24,14 +24,24 @@ import com.ronald.syncclock.phone.alarm.AlarmRepository
 import com.ronald.syncclock.phone.ui.PhoneStatus
 import com.ronald.syncclock.phone.ui.SyncClockApp
 import com.ronald.syncclock.phone.ui.SyncClockTheme
+import com.ronald.syncclock.phone.ui.TimerActions
 import com.ronald.syncclock.shared.alarm.AlarmFormat
 import com.ronald.syncclock.shared.alarm.AlarmTime
 import com.ronald.syncclock.shared.dnd.DndSync
 import com.ronald.syncclock.shared.model.Alarm
+import com.ronald.syncclock.shared.timer.TimerStore
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var status by mutableStateOf(PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true))
+
+    private val timerActions = TimerActions(
+        start = { TimerStore.start(it) },
+        pause = TimerStore::pause,
+        resume = TimerStore::resume,
+        addMinute = TimerStore::addMinute,
+        remove = TimerStore::remove,
+    )
 
     private val requestNotifications =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -43,13 +53,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val alarms by AlarmRepository.alarms.collectAsState()
+            val timers by TimerStore.snapshot.collectAsState()
             SyncClockTheme {
                 SyncClockApp(
                     alarms = alarms,
+                    timers = timers.timers,
                     status = status,
                     onSaveAlarm = { saveAlarm(it.copy(enabled = true)) },
                     onToggleAlarm = { alarm, enabled -> saveAlarm(alarm.copy(enabled = enabled)) },
                     onDeleteAlarm = { AlarmRepository.delete(it) },
+                    timerActions = timerActions,
                     onOpenNotificationAccess = ::openNotificationAccess,
                     onOpenFullScreenSettings = ::openFullScreenSettings,
                     onSyncDndNow = ::syncDndNow,

@@ -1,4 +1,4 @@
-package com.ronald.syncclock.phone.alarm
+package com.ronald.syncclock.phone.ring
 
 import android.os.Build
 import android.os.Bundle
@@ -29,11 +29,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.ronald.syncclock.phone.ui.SyncClockTheme
 import com.ronald.syncclock.shared.alarm.AlarmFormat
-import com.ronald.syncclock.shared.model.Alarm
+import com.ronald.syncclock.shared.alarm.AlarmRules
+import com.ronald.syncclock.shared.ring.RingService
+import com.ronald.syncclock.shared.ring.RingState
+import com.ronald.syncclock.shared.ring.Ringing
+import com.ronald.syncclock.shared.timer.TimerFormat
 import kotlinx.coroutines.launch
 
-/** Full-screen ringing UI, shown over the lock screen. */
-class AlarmRingActivity : ComponentActivity() {
+/** Full-screen ringing UI for alarms and timers, shown over the lock screen. */
+class RingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -48,20 +52,25 @@ class AlarmRingActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // Close once the alarm stops, from here, the notification, or the watch.
+        // Close once ringing stops: from here, the notification, or the watch.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AlarmRingService.ringing.collect { if (it == null) finish() }
+                RingState.current.collect { if (it == null) finish() }
             }
         }
 
         setContent {
-            val alarm by AlarmRingService.ringing.collectAsState()
+            val ringing by RingState.current.collectAsState()
             SyncClockTheme {
                 RingScreen(
-                    alarm = alarm,
-                    onSnooze = { startService(AlarmRingService.snoozeIntent(this)) },
-                    onDismiss = { startService(AlarmRingService.dismissIntent(this)) },
+                    ringing = ringing,
+                    onSecondary = {
+                        startService(
+                            if (ringing is Ringing.TimerRing) RingService.addMinuteIntent(this)
+                            else RingService.snoozeIntent(this),
+                        )
+                    },
+                    onDismiss = { startService(RingService.dismissIntent(this)) },
                 )
             }
         }
@@ -69,26 +78,35 @@ class AlarmRingActivity : ComponentActivity() {
 }
 
 @Composable
-private fun RingScreen(alarm: Alarm?, onSnooze: () -> Unit, onDismiss: () -> Unit) {
+private fun RingScreen(ringing: Ringing?, onSecondary: () -> Unit, onDismiss: () -> Unit) {
+    val (title, subtitle, secondaryLabel) = when (ringing) {
+        is Ringing.AlarmRing -> Triple(
+            AlarmFormat.time(ringing.alarm.hour, ringing.alarm.minute),
+            ringing.alarm.label,
+            "스누즈 ${AlarmRules.SNOOZE_MINUTES}분",
+        )
+        is Ringing.TimerRing -> Triple(
+            "타이머 종료",
+            ringing.timer.label.ifBlank { TimerFormat.duration(ringing.timer.durationMs) },
+            "+1분",
+        )
+        null -> Triple("", "", "")
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
             modifier = Modifier.fillMaxSize().padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = alarm?.let { AlarmFormat.time(it.hour, it.minute) } ?: "",
-                style = MaterialTheme.typography.displayLarge,
-            )
-            val label = alarm?.label.orEmpty()
-            if (label.isNotBlank()) {
+            Text(title, style = MaterialTheme.typography.displayLarge)
+            if (subtitle.isNotBlank()) {
                 Spacer(Modifier.height(12.dp))
-                Text(label, style = MaterialTheme.typography.titleLarge)
+                Text(subtitle, style = MaterialTheme.typography.titleLarge)
             }
             Spacer(Modifier.height(64.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedButton(onClick = onSnooze, modifier = Modifier.size(width = 140.dp, height = 64.dp)) {
-                    Text("스누즈 ${AlarmActions.SNOOZE_MINUTES}분")
+                OutlinedButton(onClick = onSecondary, modifier = Modifier.size(width = 140.dp, height = 64.dp)) {
+                    Text(secondaryLabel)
                 }
                 Button(onClick = onDismiss, modifier = Modifier.size(width = 140.dp, height = 64.dp)) {
                     Text("해제")

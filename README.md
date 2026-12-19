@@ -10,19 +10,25 @@ share the same alarms, timers, and DND state.
 
 | Module   | What it is |
 |----------|------------|
-| `phone`  | Phone app (Galaxy). Owns alarms and timers; source of truth. |
-| `wear`   | Wear OS app (Pixel Watch). Rings locally, sends dismiss/snooze back. |
-| `shared` | Data models (`Alarm`, `ClockTimer`, `DndState`) and Data Layer paths. |
+| `phone`  | Galaxy app: alarm list/editor, timers, DND status. Owns the alarm list. |
+| `wear`   | Pixel Watch app: alarm replica, timers, DND status. Vibrates only. |
+| `shared` | Everything both apps run: models, alarm/timer scheduling, ringing service, Data Layer sync, DND sync. |
 
 `phone` and `wear` use the same `applicationId` (`com.ronald.syncclock`) and must be
 signed with the same key. The Wearable Data Layer only connects apps that match.
 
-## Sync model
+## How sync works
 
-- **DataItems** (`/syncclock/alarms`, `/syncclock/timers`): replicated state. The watch
-  keeps a copy, so alarms still ring when the phone is out of range.
-- **Messages** (`/syncclock/dnd/changed`, `/syncclock/alarm/dismiss`, ...): one-shot
-  events in both directions.
+| What | Direction | Mechanism |
+|------|-----------|-----------|
+| Alarm list | phone → watch | DataItem `/syncclock/alarms`. The watch schedules its own copy, so it rings even when the phone is out of range. |
+| Alarm dismiss / snooze | both ways | Messages `/syncclock/alarm/dismiss`, `/syncclock/alarm/snooze`. The other device stops ringing; a snooze is applied on both. |
+| Timers | both ways | DataItem `/syncclock/timers`, newest snapshot wins. Each device schedules its own exact alarm, so both ring. Dismissing removes the timer, which stops the other device. |
+| Do Not Disturb | both ways | Message `/syncclock/dnd/changed`, with echo and stale-message suppression. |
+
+Per-app wiring is in `SyncClockCore.init(...)`, called from each `Application`.
+The phone passes `AlarmRepository` (source of truth) and plays sound; the watch passes
+`AlarmReplica` and vibrates only.
 
 ## Setup
 
@@ -38,6 +44,8 @@ signed with the same key. The Wearable Data Layer only connects apps that match.
    adb -s <watch-serial> shell cmd notification allow_listener \
      com.ronald.syncclock/com.ronald.syncclock.shared.dnd.DndListenerService
    ```
+
+   Also allow notifications on the watch when the app asks (needed for the ringing screen).
 
    Notification listener access includes DND access. If DND still isn't applied,
    also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
@@ -61,5 +69,5 @@ Toggle DND on either device; the other should follow within a second or two.
 - [x] Project scaffold
 - [x] DND two-way sync (not yet tested on device)
 - [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling (not yet tested on device)
-- [ ] Alarm replication to watch; dismiss/snooze sync
-- [ ] Timers with two-way sync
+- [x] Alarm replication to watch; dismiss/snooze sync (not yet tested on device)
+- [x] Timers with two-way sync (not yet tested on device)

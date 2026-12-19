@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.ronald.syncclock.phone.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,17 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,36 +25,29 @@ import java.time.ZoneId
 @Composable
 fun AlarmListScreen(
     alarms: List<Alarm>,
-    onAdd: () -> Unit,
+    contentPadding: PaddingValues,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     statusCards: @Composable () -> Unit,
 ) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("SyncClock") }) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "알람 추가") }
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (alarms.isEmpty()) {
-                item {
-                    Text(
-                        "알람이 없습니다. + 버튼으로 추가하세요.",
-                        modifier = Modifier.padding(vertical = 24.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(contentPadding),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (alarms.isEmpty()) {
+            item {
+                Text(
+                    "알람이 없습니다. + 버튼으로 추가하세요.",
+                    modifier = Modifier.padding(vertical = 24.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            items(alarms, key = { it.id }) { alarm ->
-                AlarmRow(alarm, onClick = { onEdit(alarm) }, onToggle = { onToggle(alarm, it) })
-            }
-            item { statusCards() }
         }
+        items(alarms, key = { it.id }) { alarm ->
+            AlarmRow(alarm, onClick = { onEdit(alarm) }, onToggle = { onToggle(alarm, it) })
+        }
+        item { statusCards() }
     }
 }
 
