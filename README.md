@@ -30,16 +30,30 @@ signed with the same key. The Wearable Data Layer only connects apps that match.
 2. On Apple Silicon, make sure your terminal is **not** running under Rosetta.
 3. Enable developer options + wireless debugging on the phone and the watch.
 4. Run `phone` on the Galaxy phone and `wear` on the Pixel Watch.
-5. Grant DND access on the watch once (it has no settings screen for this):
+5. **Phone**: open SyncClock → tap 알림 접근 허용하기 → allow SyncClock.
+   If the toggle is greyed out: App info → ⋮ → Allow restricted settings, then retry.
+6. **Watch**: Wear OS has no screen for notification access, so grant it once over adb:
 
    ```sh
-   adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock
+   adb -s <watch-serial> shell cmd notification allow_listener \
+     com.ronald.syncclock/com.ronald.syncclock.shared.dnd.DndListenerService
    ```
+
+   Notification listener access includes DND access. If DND still isn't applied,
+   also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
+
+### Checking DND sync
+
+```sh
+adb -s <serial> logcat -s SyncClock/Dnd
+```
+
+Toggle DND on either device; the other should follow within a second or two.
 
 ## Roadmap
 
 - [x] Project scaffold
-- [ ] DND two-way sync
+- [x] DND two-way sync (not yet tested on device)
 - [ ] Alarms on phone (list, edit, repeat, snooze) + exact scheduling
 - [ ] Alarm replication to watch; dismiss/snooze sync
 - [ ] Timers with two-way sync

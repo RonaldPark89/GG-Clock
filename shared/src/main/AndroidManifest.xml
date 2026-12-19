@@ -1,2 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<!-- Merged into both the phone and wear apps. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <application>
+        <!-- Kept bound by the system once notification access is granted;
+             reports local DND changes. Listener access also grants DND access. -->
+        <service
+            android:name="com.ronald.syncclock.shared.dnd.DndListenerService"
+            android:exported="true"
+            android:label="SyncClock DND sync"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Receives DND changes from the other device. -->
+        <service
+            android:name="com.ronald.syncclock.shared.dnd.DndMessageService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/syncclock/dnd"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
