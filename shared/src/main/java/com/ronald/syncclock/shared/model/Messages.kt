@@ -15,3 +15,10 @@ data class TimerSnapshot(
     val timers: List<ClockTimer> = emptyList(),
     val updatedAt: Long = 0L,
 )
+
+/** Phone sleep mode (a Samsung mode) started or ended. */
+@Serializable
+data class BedtimeState(
+    val active: Boolean,
+    val changedAt: Long,
+)

@@ -3,6 +3,14 @@
      from the shared module's manifest. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the app start Samsung's sleep mode while in the background
+         (watch bedtime → phone sleep mode). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <queries>
+        <package android:name="com.samsung.android.app.routines" />
+    </queries>
+
     <application
         android:name=".SyncClockApplication"
         android:allowBackup="true"

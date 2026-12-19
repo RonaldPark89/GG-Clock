@@ -3,10 +3,16 @@ package com.ronald.syncclock.phone
 import android.Manifest
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -27,13 +33,24 @@ import com.ronald.syncclock.phone.ui.SyncClockTheme
 import com.ronald.syncclock.phone.ui.TimerActions
 import com.ronald.syncclock.shared.alarm.AlarmFormat
 import com.ronald.syncclock.shared.alarm.AlarmTime
+import com.ronald.syncclock.shared.dnd.BedtimeSync
 import com.ronald.syncclock.shared.dnd.DndSync
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.timer.TimerStore
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private var status by mutableStateOf(PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true))
+    private var status by mutableStateOf(
+        PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true, sleepModeOn = null, canControlSleepMode = false),
+    )
+
+    // Keep the DND / sleep mode display live while the screen is visible.
+    private val dndReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = refreshStatus()
+    }
+    private val automaticObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = refreshStatus()
+    }
 
     private val timerActions = TimerActions(
         start = { TimerStore.start(it) },
@@ -66,14 +83,31 @@ class MainActivity : ComponentActivity() {
                     onOpenNotificationAccess = ::openNotificationAccess,
                     onOpenFullScreenSettings = ::openFullScreenSettings,
                     onSyncDndNow = ::syncDndNow,
+                    onOpenOverlaySettings = ::openOverlaySettings,
                 )
             }
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this, dndReceiver,
+            IntentFilter(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        contentResolver.registerContentObserver(BedtimeSync.samsungModeUri, false, automaticObserver)
+    }
+
     override fun onResume() {
         super.onResume()
         refreshStatus()
+    }
+
+    override fun onStop() {
+        unregisterReceiver(dndReceiver)
+        contentResolver.unregisterContentObserver(automaticObserver)
+        super.onStop()
     }
 
     private fun refreshStatus() {
@@ -82,6 +116,8 @@ class MainActivity : ComponentActivity() {
             listenerEnabled = DndSync.isListenerEnabled(this),
             dndFilter = DndSync.currentFilter(this),
             fullScreenAllowed = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent(),
+            sleepModeOn = BedtimeSync.isPhoneSleepModeOn(this),
+            canControlSleepMode = BedtimeSync.canControlPhoneSleepMode(this),
         )
     }
 
@@ -127,8 +163,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openOverlaySettings() {
+        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri()))
+    }
+
     private fun syncDndNow() {
         refreshStatus()
-        lifecycleScope.launch { DndSync.onLocalChange(applicationContext, status.dndFilter, force = true) }
+        lifecycleScope.launch {
+            DndSync.onLocalChange(applicationContext, status.dndFilter, force = true)
+            BedtimeSync.onLocalChange(applicationContext, force = true)
+        }
     }
 }

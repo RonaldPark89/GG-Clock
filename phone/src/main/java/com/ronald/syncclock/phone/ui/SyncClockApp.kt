@@ -32,6 +32,10 @@ data class PhoneStatus(
     val listenerEnabled: Boolean,
     val dndFilter: Int,
     val fullScreenAllowed: Boolean,
+    /** Phone sleep mode; null if it can't be detected on this device. */
+    val sleepModeOn: Boolean?,
+    /** Whether the app may start Samsung's sleep mode from the background. */
+    val canControlSleepMode: Boolean,
 )
 
 private enum class Tab(val title: String, val icon: Int) {
@@ -51,6 +55,7 @@ fun SyncClockApp(
     onOpenNotificationAccess: () -> Unit,
     onOpenFullScreenSettings: () -> Unit,
     onSyncDndNow: () -> Unit,
+    onOpenOverlaySettings: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Alarms) }
     var editing by remember { mutableStateOf<Alarm?>(null) }
@@ -98,7 +103,7 @@ fun SyncClockApp(
                 statusCards = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (!status.fullScreenAllowed) FullScreenPermissionCard(onOpenFullScreenSettings)
-                        DndCard(status.listenerEnabled, status.dndFilter, onOpenNotificationAccess, onSyncDndNow)
+                        DndCard(status, onOpenNotificationAccess, onSyncDndNow, onOpenOverlaySettings)
                     }
                 },
             )

@@ -9,6 +9,7 @@ object SyncPaths {
 
     // Messages: one-shot events, delivered only while connected.
     const val DND_CHANGED = "/syncclock/dnd/changed"
+    const val BEDTIME_CHANGED = "/syncclock/bedtime/changed"
     const val ALARM_DISMISS = "/syncclock/alarm/dismiss"
     const val ALARM_SNOOZE = "/syncclock/alarm/snooze"
 

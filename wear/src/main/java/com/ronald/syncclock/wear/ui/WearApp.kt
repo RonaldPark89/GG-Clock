@@ -42,6 +42,8 @@ fun WearApp(
     timers: List<ClockTimer>,
     listenerEnabled: Boolean,
     dndFilter: Int,
+    bedtimeOn: Boolean,
+    canControlBedtime: Boolean,
     onStartTimer: (Long) -> Unit,
     onToggleTimer: (ClockTimer) -> Unit,
     onAddMinute: (String) -> Unit,
@@ -91,11 +93,12 @@ fun WearApp(
                 }
                 items(alarms, key = { it.id }) { alarm -> AlarmChip(alarm) }
 
-                item { ListHeader { Text("방해금지") } }
+                item { ListHeader { Text("방해금지 · 취침 모드") } }
                 item {
                     Text(
-                        "${dndLabel(dndFilter)}\n" +
-                            if (listenerEnabled) "✅ 동기화 켜짐" else "권한 필요: README의 adb 명령 실행",
+                        "방해금지: ${dndLabel(dndFilter)}\n취침 모드: ${if (bedtimeOn) "켜짐" else "꺼짐"}\n" +
+                            (if (listenerEnabled) "✅ 방해금지 동기화 켜짐" else "방해금지 권한 필요 (README)") + "\n" +
+                            (if (canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)"),
                         style = MaterialTheme.typography.caption1,
                         textAlign = TextAlign.Center,
                     )

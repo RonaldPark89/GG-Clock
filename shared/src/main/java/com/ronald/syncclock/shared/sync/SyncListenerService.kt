@@ -6,9 +6,11 @@ import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
 import com.ronald.syncclock.shared.core.SyncClockCore
+import com.ronald.syncclock.shared.dnd.BedtimeSync
 import com.ronald.syncclock.shared.dnd.DndSync
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.model.AlarmEvent
+import com.ronald.syncclock.shared.model.BedtimeState
 import com.ronald.syncclock.shared.model.DndState
 import com.ronald.syncclock.shared.model.TimerSnapshot
 import com.ronald.syncclock.shared.ring.RingService
@@ -21,6 +23,8 @@ class SyncListenerService : WearableListenerService() {
         when (event.path) {
             SyncPaths.DND_CHANGED ->
                 decode<DndState>(event.data)?.let { DndSync.applyRemote(applicationContext, it) }
+            SyncPaths.BEDTIME_CHANGED ->
+                decode<BedtimeState>(event.data)?.let { BedtimeSync.applyRemote(applicationContext, it) }
             SyncPaths.ALARM_DISMISS ->
                 decode<AlarmEvent>(event.data)?.let { RingService.stopForRemote(it.alarmId) }
             SyncPaths.ALARM_SNOOZE ->

@@ -25,6 +25,22 @@ signed with the same key. The Wearable Data Layer only connects apps that match.
 | Alarm dismiss / snooze | both ways | Messages `/syncclock/alarm/dismiss`, `/syncclock/alarm/snooze`. The other device stops ringing; a snooze is applied on both. |
 | Timers | both ways | DataItem `/syncclock/timers`, newest snapshot wins. Each device schedules its own exact alarm, so both ring. Dismissing removes the timer, which stops the other device. |
 | Do Not Disturb | both ways | Message `/syncclock/dnd/changed`, with echo and stale-message suppression. |
+| Phone sleep mode ↔ watch bedtime mode | both ways | Message `/syncclock/bedtime/changed`. See below. |
+
+### Sleep mode ↔ bedtime mode
+
+Samsung's sleep mode has no public API, so this relies on details verified on
+Modes & Routines 5.1 (One UI, Android 17) and may break with a Samsung update:
+
+- **Reading** (phone): Settings.Global `mode_enabled=1` and `mode_id=100` while sleep mode runs.
+- **Toggling** (phone): launching `com.samsung.android.app.routines/.ui.shortcut.ShortcutLaunchActivity`
+  with `EXTRA_KEY_ROUTINE_UUID=100L` (the home-screen shortcut activity; it toggles).
+  Needs "display over other apps" so it can start from the background.
+- **Watch**: Settings.Global `bedtime_mode` (writing needs `WRITE_SECURE_SETTINGS`).
+
+Both apps target SDK 34 on purpose: from Android 15, an app targeting 35 that calls
+`setInterruptionFilter()` gets its own app-owned DND mode instead of toggling the
+user's DND switch.
 
 Per-app wiring is in `SyncClockCore.init(...)`, called from each `Application`.
 The phone passes `AlarmRepository` (source of truth) and plays sound; the watch passes
@@ -47,6 +63,15 @@ The phone passes `AlarmRepository` (source of truth) and plays sound; the watch 
 
    Also allow notifications on the watch when the app asks (needed for the ringing screen).
 
+   Then let the watch switch bedtime mode:
+
+   ```sh
+   adb -s <watch-serial> shell pm grant com.ronald.syncclock android.permission.WRITE_SECURE_SETTINGS
+   ```
+
+7. **Phone**: allow "display over other apps" (button in the app, or
+   `adb -s <phone-serial> shell appops set com.ronald.syncclock SYSTEM_ALERT_WINDOW allow`).
+
    Notification listener access includes DND access. If DND still isn't applied,
    also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
 
@@ -67,7 +92,8 @@ Toggle DND on either device; the other should follow within a second or two.
 ## Roadmap
 
 - [x] Project scaffold
-- [x] DND two-way sync (not yet tested on device)
 - [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling (not yet tested on device)
 - [x] Alarm replication to watch; dismiss/snooze sync (not yet tested on device)
 - [x] Timers with two-way sync (not yet tested on device)
+- [x] DND two-way sync — tested on Galaxy (Android 17) + Pixel Watch 5
+- [x] Phone sleep mode ↔ watch bedtime mode — tested on device
