@@ -13,5 +13,9 @@ object SyncPaths {
     const val ALARM_DISMISS = "/syncclock/alarm/dismiss"
     const val ALARM_SNOOZE = "/syncclock/alarm/snooze"
 
+    // Watch → phone alarm edits; the phone saves them and republishes ALARMS.
+    const val ALARM_UPSERT = "/syncclock/alarm/upsert"
+    const val ALARM_DELETE = "/syncclock/alarm/delete"
+
     const val KEY_PAYLOAD = "payload"
 }

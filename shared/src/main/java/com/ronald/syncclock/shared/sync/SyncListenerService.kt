@@ -27,6 +27,10 @@ class SyncListenerService : WearableListenerService() {
                 decode<BedtimeState>(event.data)?.let { BedtimeSync.applyRemote(applicationContext, it) }
             SyncPaths.ALARM_DISMISS ->
                 decode<AlarmEvent>(event.data)?.let { RingService.stopForRemote(it.alarmId) }
+            SyncPaths.ALARM_UPSERT ->
+                decode<Alarm>(event.data)?.let(SyncClockCore.alarms::upsertFromRemote)
+            SyncPaths.ALARM_DELETE ->
+                decode<AlarmEvent>(event.data)?.let { SyncClockCore.alarms.deleteFromRemote(it.alarmId) }
             SyncPaths.ALARM_SNOOZE ->
                 decode<AlarmEvent>(event.data)?.let {
                     SyncClockCore.alarms.snooze(it.alarmId)

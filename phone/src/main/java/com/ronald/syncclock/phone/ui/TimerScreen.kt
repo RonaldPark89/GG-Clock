@@ -48,14 +48,13 @@ private val presetsMinutes = listOf(1, 3, 5, 10, 15, 30)
 
 @Composable
 fun TimerScreen(timers: List<ClockTimer>, contentPadding: PaddingValues, actions: TimerActions) {
-    val now = rememberNow()
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(contentPadding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { NewTimerCard(onStart = actions.start) }
-        items(timers, key = { it.id }) { timer -> TimerCard(timer, now, actions) }
+        items(timers, key = { it.id }) { timer -> TimerCard(timer, actions) }
     }
 }
 
@@ -101,8 +100,10 @@ private fun NewTimerCard(onStart: (Long) -> Unit) {
 }
 
 @Composable
-private fun TimerCard(timer: ClockTimer, now: Long, actions: TimerActions) {
+private fun TimerCard(timer: ClockTimer, actions: TimerActions) {
     val ringing = timer.status == TimerStatus.RINGING
+    // Only a running timer needs to tick, and only this card redraws.
+    val now = if (timer.status == TimerStatus.RUNNING) rememberNow() else System.currentTimeMillis()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = if (ringing) {

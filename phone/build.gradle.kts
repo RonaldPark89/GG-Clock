@@ -21,7 +21,13 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Optimized build for daily use. Signed with the debug key so it
+            // installs over debug builds (and pairs with the other app) without
+            // losing data. Compose runs several times faster than in debug.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

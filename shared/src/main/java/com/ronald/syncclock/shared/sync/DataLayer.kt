@@ -27,19 +27,20 @@ object DataLayer {
         scope.launch { block() }
     }
 
-    /** Sends a one-shot message to every connected device. */
-    suspend fun sendToAll(context: Context, path: String, payload: ByteArray) {
+    /** Sends a one-shot message to every connected device; returns how many accepted it. */
+    suspend fun sendToAll(context: Context, path: String, payload: ByteArray): Int {
         val nodes = runCatching { Wearable.getNodeClient(context).connectedNodes.await() }
             .getOrElse {
                 Log.w(TAG, "Could not list connected devices", it)
-                return
+                return 0
             }
         if (nodes.isEmpty()) Log.i(TAG, "No connected device; $path not sent")
         val messages = Wearable.getMessageClient(context)
-        for (node in nodes) {
+        return nodes.count { node ->
             runCatching { messages.sendMessage(node.id, path, payload).await() }
                 .onSuccess { Log.i(TAG, "Sent $path to ${node.displayName}") }
                 .onFailure { Log.w(TAG, "Sending $path to ${node.displayName} failed", it) }
+                .isSuccess
         }
     }
 

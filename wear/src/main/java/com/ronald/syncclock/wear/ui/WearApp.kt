@@ -1,30 +1,47 @@
 package com.ronald.syncclock.wear.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material.Button
+import androidx.wear.compose.material.Checkbox
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.ListHeader
 import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Picker
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
+import androidx.wear.compose.material.SplitToggleChip
+import androidx.wear.compose.material.Switch
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material.ToggleChip
+import androidx.wear.compose.material.rememberPickerState
+import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.ronald.syncclock.shared.alarm.AlarmFormat
 import com.ronald.syncclock.shared.dnd.dndLabel
 import com.ronald.syncclock.shared.model.Alarm
@@ -33,74 +50,240 @@ import com.ronald.syncclock.shared.model.TimerStatus
 import com.ronald.syncclock.shared.timer.TimerFormat
 import com.ronald.syncclock.shared.timer.TimerMath
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.UUID
 
 private val presetsMinutes = listOf(1, 3, 5, 10)
+private val dayNamesLong = listOf("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
+
+/** Watch status supplied by MainActivity. */
+data class WatchStatus(
+    val listenerEnabled: Boolean,
+    val dndFilter: Int,
+    val bedtimeOn: Boolean,
+    val canControlBedtime: Boolean,
+)
+
+/** Alarm edits go to the phone; each returns false if the phone couldn't be reached. */
+data class AlarmEditActions(
+    val save: suspend (Alarm) -> Boolean,
+    val delete: suspend (String) -> Boolean,
+)
+
+data class WatchTimerActions(
+    val start: (Long) -> Unit,
+    val toggle: (ClockTimer) -> Unit,
+    val addMinute: (String) -> Unit,
+    val remove: (String) -> Unit,
+)
 
 @Composable
 fun WearApp(
     alarms: List<Alarm>,
     timers: List<ClockTimer>,
-    listenerEnabled: Boolean,
-    dndFilter: Int,
-    bedtimeOn: Boolean,
-    canControlBedtime: Boolean,
-    onStartTimer: (Long) -> Unit,
-    onToggleTimer: (ClockTimer) -> Unit,
-    onAddMinute: (String) -> Unit,
-    onRemoveTimer: (String) -> Unit,
+    status: WatchStatus,
+    alarmActions: AlarmEditActions,
+    timerActions: WatchTimerActions,
 ) {
-    val listState = rememberScalingLazyListState()
-    val now = rememberNow()
+    val nav = rememberSwipeDismissableNavController()
+    val scope = rememberCoroutineScope()
+    // The nav graph keeps the destination lambdas it was first built with, so
+    // they must read state objects, not the plain values passed in here.
+    val currentAlarms by rememberUpdatedState(alarms)
+    val currentTimers by rememberUpdatedState(timers)
+    val currentStatus by rememberUpdatedState(status)
+    var draft by remember { mutableStateOf<Alarm?>(null) }
+    var isNew by remember { mutableStateOf(false) }
+
     MaterialTheme {
-        Scaffold(
-            timeText = { TimeText() },
-            positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
-        ) {
-            ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-                // Timers first: they're what you act on from the wrist.
-                item { ListHeader { Text("타이머") } }
-                // Each timer is followed by its own action row.
-                timers.forEach { timer ->
-                    item(key = timer.id) { TimerChip(timer, now, onToggle = { onToggleTimer(timer) }) }
-                    if (timer.status != TimerStatus.RINGING) {
-                        item(key = "actions-${timer.id}") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                CompactChip(onClick = { onAddMinute(timer.id) }, label = { Text("+1분") })
-                                CompactChip(
-                                    onClick = { onRemoveTimer(timer.id) },
-                                    label = { Text("삭제") },
-                                    colors = ChipDefaults.secondaryChipColors(),
-                                )
+        SwipeDismissableNavHost(navController = nav, startDestination = "home") {
+            composable("home") {
+                HomeScreen(
+                    alarms = currentAlarms,
+                    timers = currentTimers,
+                    status = currentStatus,
+                    timerActions = timerActions,
+                    onAddAlarm = {
+                        draft = Alarm(id = UUID.randomUUID().toString(), hour = 7, minute = 0)
+                        isNew = true
+                        nav.navigate("edit")
+                    },
+                    onEditAlarm = {
+                        draft = it
+                        isNew = false
+                        nav.navigate("edit")
+                    },
+                    onToggleAlarm = { alarm, enabled ->
+                        scope.launch { alarmActions.save(alarm.copy(enabled = enabled, snoozedUntil = null)) }
+                    },
+                )
+            }
+            composable("edit") {
+                val current = draft ?: return@composable
+                EditScreen(
+                    alarm = current,
+                    isNew = isNew,
+                    onPickTime = { nav.navigate("time") },
+                    onPickDays = { nav.navigate("days") },
+                    onVibrateChange = { draft = current.copy(vibrate = it) },
+                    onSave = {
+                        scope.launch {
+                            if (alarmActions.save(current.copy(enabled = true, snoozedUntil = null))) {
+                                nav.popBackStack("home", inclusive = false)
                             }
                         }
-                    }
+                    },
+                    onDelete = {
+                        scope.launch {
+                            if (alarmActions.delete(current.id)) nav.popBackStack("home", inclusive = false)
+                        }
+                    },
+                )
+            }
+            composable("time") {
+                val current = draft ?: return@composable
+                TimeScreen(current.hour, current.minute) { h, m ->
+                    draft = current.copy(hour = h, minute = m)
+                    nav.popBackStack()
                 }
-                items(presetsMinutes.chunked(2)) { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        pair.forEach { m ->
+            }
+            composable("days") {
+                val current = draft ?: return@composable
+                DaysScreen(current.repeatDays) { draft = current.copy(repeatDays = it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    alarms: List<Alarm>,
+    timers: List<ClockTimer>,
+    status: WatchStatus,
+    timerActions: WatchTimerActions,
+    onAddAlarm: () -> Unit,
+    onEditAlarm: (Alarm) -> Unit,
+    onToggleAlarm: (Alarm, Boolean) -> Unit,
+) {
+    val listState = rememberScalingLazyListState()
+    // Newest first, and scroll up to it when one is added: the preset buttons
+    // sit below the timers, so a new timer would otherwise appear off-screen.
+    val newestFirst = timers.asReversed()
+    var lastCount by remember { mutableIntStateOf(timers.size) }
+    LaunchedEffect(timers.size) {
+        if (timers.size > lastCount) listState.animateScrollToItem(1)
+        lastCount = timers.size
+    }
+    Scaffold(
+        timeText = { TimeText() },
+        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
+    ) {
+        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            // Timers first: they're what you act on from the wrist.
+            item { ListHeader { Text("타이머") } }
+            newestFirst.forEach { timer ->
+                item(key = timer.id) { TimerChip(timer, onToggle = { timerActions.toggle(timer) }) }
+                if (timer.status != TimerStatus.RINGING) {
+                    item(key = "actions-${timer.id}") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CompactChip(onClick = { timerActions.addMinute(timer.id) }, label = { Text("+1분") })
                             CompactChip(
-                                onClick = { onStartTimer(m * 60_000L) },
-                                label = { Text("${m}분") },
+                                onClick = { timerActions.remove(timer.id) },
+                                label = { Text("삭제") },
                                 colors = ChipDefaults.secondaryChipColors(),
                             )
                         }
                     }
                 }
-
-                item { ListHeader { Text("알람") } }
-                if (alarms.isEmpty()) {
-                    item { Text("폰에서 알람을 추가하세요", style = MaterialTheme.typography.caption1) }
+            }
+            items(presetsMinutes.chunked(2)) { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    pair.forEach { m ->
+                        CompactChip(
+                            onClick = { timerActions.start(m * 60_000L) },
+                            label = { Text("${m}분") },
+                            colors = ChipDefaults.secondaryChipColors(),
+                        )
+                    }
                 }
-                items(alarms, key = { it.id }) { alarm -> AlarmChip(alarm) }
+            }
 
-                item { ListHeader { Text("방해금지 · 취침 모드") } }
+            item { ListHeader { Text("알람") } }
+            items(alarms, key = { it.id }) { alarm ->
+                AlarmChip(alarm, onClick = { onEditAlarm(alarm) }, onToggle = { onToggleAlarm(alarm, it) })
+            }
+            item {
+                Chip(
+                    onClick = onAddAlarm,
+                    label = { Text("+ 알람 추가") },
+                    colors = ChipDefaults.secondaryChipColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            item { ListHeader { Text("방해금지 · 취침 모드") } }
+            item {
+                Text(
+                    "방해금지: ${dndLabel(status.dndFilter)}\n취침 모드: ${if (status.bedtimeOn) "켜짐" else "꺼짐"}\n" +
+                        (if (status.listenerEnabled) "✅ 방해금지 동기화 켜짐" else "방해금지 권한 필요 (README)") + "\n" +
+                        (if (status.canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)"),
+                    style = MaterialTheme.typography.caption1,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditScreen(
+    alarm: Alarm,
+    isNew: Boolean,
+    onPickTime: () -> Unit,
+    onPickDays: () -> Unit,
+    onVibrateChange: (Boolean) -> Unit,
+    onSave: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val listState = rememberScalingLazyListState()
+    Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = listState) }) {
+        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            item { ListHeader { Text(if (isNew) "알람 추가" else "알람 수정") } }
+            item {
+                Chip(
+                    onClick = onPickTime,
+                    label = { Text(AlarmFormat.time(alarm.hour, alarm.minute)) },
+                    secondaryLabel = { Text("시간") },
+                    colors = ChipDefaults.secondaryChipColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                Chip(
+                    onClick = onPickDays,
+                    label = { Text(AlarmFormat.repeat(alarm.repeatDays)) },
+                    secondaryLabel = { Text("반복") },
+                    colors = ChipDefaults.secondaryChipColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                ToggleChip(
+                    checked = alarm.vibrate,
+                    onCheckedChange = onVibrateChange,
+                    label = { Text("진동") },
+                    toggleControl = { Switch(checked = alarm.vibrate) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item { Chip(onClick = onSave, label = { Text("저장") }, modifier = Modifier.fillMaxWidth()) }
+            if (!isNew) {
                 item {
-                    Text(
-                        "방해금지: ${dndLabel(dndFilter)}\n취침 모드: ${if (bedtimeOn) "켜짐" else "꺼짐"}\n" +
-                            (if (listenerEnabled) "✅ 방해금지 동기화 켜짐" else "방해금지 권한 필요 (README)") + "\n" +
-                            (if (canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)"),
-                        style = MaterialTheme.typography.caption1,
-                        textAlign = TextAlign.Center,
+                    Chip(
+                        onClick = onDelete,
+                        label = { Text("삭제") },
+                        colors = ChipDefaults.secondaryChipColors(),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -109,8 +292,63 @@ fun WearApp(
 }
 
 @Composable
-private fun TimerChip(timer: ClockTimer, now: Long, onToggle: () -> Unit) {
+private fun TimeScreen(hour: Int, minute: Int, onConfirm: (Int, Int) -> Unit) {
+    val hourState = rememberPickerState(initialNumberOfOptions = 24, initiallySelectedOption = hour)
+    val minuteState = rememberPickerState(initialNumberOfOptions = 60, initiallySelectedOption = minute)
+    var focused by remember { mutableIntStateOf(0) }
+    fun two(n: Int) = n.toString().padStart(2, '0')
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("시간 (24시간)", style = MaterialTheme.typography.caption1)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Picker(
+                state = hourState,
+                contentDescription = "시",
+                readOnly = focused != 0,
+                onSelected = { focused = 0 },
+                modifier = Modifier.size(width = 64.dp, height = 100.dp),
+            ) { Text(two(it), style = MaterialTheme.typography.display2) }
+            Text(":", style = MaterialTheme.typography.display2)
+            Picker(
+                state = minuteState,
+                contentDescription = "분",
+                readOnly = focused != 1,
+                onSelected = { focused = 1 },
+                modifier = Modifier.size(width = 64.dp, height = 100.dp),
+            ) { Text(two(it), style = MaterialTheme.typography.display2) }
+        }
+        Button(onClick = { onConfirm(hourState.selectedOption, minuteState.selectedOption) }) { Text("확인") }
+    }
+}
+
+@Composable
+private fun DaysScreen(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
+    val listState = rememberScalingLazyListState()
+    Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = listState) }) {
+        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            item { ListHeader { Text("반복 · ${AlarmFormat.repeat(days)}") } }
+            items((1..7).toList()) { day ->
+                ToggleChip(
+                    checked = day in days,
+                    onCheckedChange = { onChange(if (it) days + day else days - day) },
+                    label = { Text(dayNamesLong[day - 1]) },
+                    toggleControl = { Checkbox(checked = day in days) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimerChip(timer: ClockTimer, onToggle: () -> Unit) {
     val ringing = timer.status == TimerStatus.RINGING
+    // Only a running timer needs to tick, and only this chip redraws.
+    val now = if (timer.status == TimerStatus.RUNNING) rememberNow() else System.currentTimeMillis()
     Chip(
         onClick = onToggle,
         label = { Text(if (ringing) "시간 종료" else TimerFormat.clock(TimerMath.remaining(timer, now))) },
@@ -129,15 +367,16 @@ private fun TimerChip(timer: ClockTimer, now: Long, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun AlarmChip(alarm: Alarm) {
-    Chip(
-        onClick = {},
-        enabled = alarm.enabled,
+private fun AlarmChip(alarm: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+    SplitToggleChip(
+        checked = alarm.enabled,
+        onCheckedChange = onToggle,
+        onClick = onClick,
         label = { Text(AlarmFormat.time(alarm.hour, alarm.minute)) },
         secondaryLabel = {
             Text(listOf(AlarmFormat.repeat(alarm.repeatDays), alarm.label).filter { it.isNotBlank() }.joinToString(" · "))
         },
-        colors = ChipDefaults.secondaryChipColors(),
+        toggleControl = { Switch(checked = alarm.enabled) },
         modifier = Modifier.fillMaxWidth(),
     )
 }

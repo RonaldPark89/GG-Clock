@@ -49,6 +49,11 @@ object AlarmReplica : AlarmSource {
         AlarmScheduler.reconcile(appContext, old, alarms)
     }
 
+    /** Applies a local edit ahead of the phone's republished list. */
+    fun previewEdit(transform: (List<Alarm>) -> List<Alarm>) {
+        onRemoteAlarms(transform(_alarms.value).sortedWith(compareBy({ it.hour }, { it.minute })))
+    }
+
     @Synchronized
     private fun updateOne(id: String, transform: (Alarm) -> Alarm) {
         val updated = get(id)?.let(transform) ?: return

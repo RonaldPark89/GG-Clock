@@ -50,6 +50,10 @@ object AlarmRepository : AlarmSource {
         get(id)?.let { upsert(AlarmRules.snoozed(it, System.currentTimeMillis())) }
     }
 
+    override fun upsertFromRemote(alarm: Alarm) = upsert(alarm.copy(snoozedUntil = null))
+
+    override fun deleteFromRemote(id: String) = delete(id)
+
     @Synchronized
     fun upsert(alarm: Alarm) {
         commit(_alarms.value.filterNot { it.id == alarm.id } + alarm)

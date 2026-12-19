@@ -28,6 +28,12 @@ interface AlarmSource {
 
     /** The phone published a new alarm list (only the watch acts on this). */
     fun onRemoteAlarms(alarms: List<Alarm>) {}
+
+    /** The watch added or edited an alarm (only the phone acts on this). */
+    fun upsertFromRemote(alarm: Alarm) {}
+
+    /** The watch deleted an alarm (only the phone acts on this). */
+    fun deleteFromRemote(id: String) {}
 }
 
 /** Per-app wiring for the shared alarm/timer engine. Call [init] from Application.onCreate. */

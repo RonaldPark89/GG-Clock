@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,11 +22,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.ronald.syncclock.shared.alarm.AlarmFormat
+import com.ronald.syncclock.shared.alarm.AlarmTime
 import com.ronald.syncclock.shared.dnd.BedtimeSync
 import com.ronald.syncclock.shared.dnd.DndSync
+import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.model.TimerStatus
 import com.ronald.syncclock.shared.timer.TimerStore
+import com.ronald.syncclock.wear.alarm.AlarmEdits
 import com.ronald.syncclock.wear.alarm.AlarmReplica
+import com.ronald.syncclock.wear.ui.AlarmEditActions
+import com.ronald.syncclock.wear.ui.WatchStatus
+import com.ronald.syncclock.wear.ui.WatchTimerActions
 import com.ronald.syncclock.wear.ui.WearApp
 
 class MainActivity : ComponentActivity() {
@@ -59,14 +67,17 @@ class MainActivity : ComponentActivity() {
             WearApp(
                 alarms = alarms,
                 timers = timers.timers,
-                listenerEnabled = listenerEnabled,
-                dndFilter = dndFilter,
-                bedtimeOn = bedtimeOn,
-                canControlBedtime = canControlBedtime,
-                onStartTimer = { TimerStore.start(it) },
-                onToggleTimer = { timer -> toggleTimer(timer.id) },
-                onAddMinute = TimerStore::addMinute,
-                onRemoveTimer = TimerStore::remove,
+                status = WatchStatus(listenerEnabled, dndFilter, bedtimeOn, canControlBedtime),
+                alarmActions = AlarmEditActions(
+                    save = { alarm -> reportSend(AlarmEdits.save(applicationContext, alarm), alarm) },
+                    delete = { id -> reportSend(AlarmEdits.delete(applicationContext, id), null) },
+                ),
+                timerActions = WatchTimerActions(
+                    start = { TimerStore.start(it) },
+                    toggle = { timer -> toggleTimer(timer.id) },
+                    addMinute = TimerStore::addMinute,
+                    remove = TimerStore::remove,
+                ),
             )
         }
     }
@@ -97,6 +108,20 @@ class MainActivity : ComponentActivity() {
         dndFilter = DndSync.currentFilter(this)
         bedtimeOn = BedtimeSync.isWatchBedtimeOn(this)
         canControlBedtime = BedtimeSync.canControlWatchBedtime(this)
+    }
+
+    /** Shows the outcome of an alarm edit sent to the phone; returns [sent]. */
+    private fun reportSend(sent: Boolean, saved: Alarm?): Boolean {
+        val message = when {
+            !sent -> "폰과 연결되지 않아 저장하지 못했습니다"
+            saved == null -> "삭제했습니다"
+            !saved.enabled -> "알람을 껐습니다"
+            else -> AlarmTime.nextTrigger(saved)
+                ?.let { AlarmFormat.untilRing(System.currentTimeMillis(), it.toInstant().toEpochMilli()) }
+                ?: "저장했습니다"
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        return sent
     }
 
     private fun toggleTimer(id: String) {
