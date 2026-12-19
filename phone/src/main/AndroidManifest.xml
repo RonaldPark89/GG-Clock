@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Permissions, services, and receivers for alarms, timers, and sync come
      from the shared module's manifest. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Lets the app start Samsung's sleep mode while in the background
          (watch bedtime → phone sleep mode). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Asks to be left out of battery optimization so Samsung doesn't put the
+         app to sleep: alarms and sync must keep working when it isn't opened. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
 
     <queries>
         <package android:name="com.samsung.android.app.routines" />

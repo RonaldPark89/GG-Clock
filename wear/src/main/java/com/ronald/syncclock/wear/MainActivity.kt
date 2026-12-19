@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private var dndFilter by mutableIntStateOf(0)
     private var bedtimeOn by mutableStateOf(false)
     private var canControlBedtime by mutableStateOf(false)
+    private var batteryUnrestricted by mutableStateOf(true)
 
     private val dndReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refreshStatus()
@@ -67,7 +69,7 @@ class MainActivity : ComponentActivity() {
             WearApp(
                 alarms = alarms,
                 timers = timers.timers,
-                status = WatchStatus(listenerEnabled, dndFilter, bedtimeOn, canControlBedtime),
+                status = WatchStatus(listenerEnabled, dndFilter, bedtimeOn, canControlBedtime, batteryUnrestricted),
                 alarmActions = AlarmEditActions(
                     save = { alarm -> reportSend(AlarmEdits.save(applicationContext, alarm), alarm) },
                     delete = { id -> reportSend(AlarmEdits.delete(applicationContext, id), null) },
@@ -108,6 +110,7 @@ class MainActivity : ComponentActivity() {
         dndFilter = DndSync.currentFilter(this)
         bedtimeOn = BedtimeSync.isWatchBedtimeOn(this)
         canControlBedtime = BedtimeSync.canControlWatchBedtime(this)
+        batteryUnrestricted = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
     }
 
     /** Shows the outcome of an alarm edit sent to the phone; returns [sent]. */

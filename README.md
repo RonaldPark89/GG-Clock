@@ -86,6 +86,18 @@ The phone passes `AlarmRepository` (source of truth) and plays sound; the watch 
    Notification listener access includes DND access. If DND still isn't applied,
    also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
 
+### Keeping it alive
+
+SyncClock never needs to stay running: AlarmManager wakes it for alarms and
+timers, Play services wakes it for Data Layer messages, and the system keeps the
+notification listener bound. What can break this is battery optimization:
+Samsung may put an app that isn't opened for a while to sleep. Exempt it on both
+devices (the phone app also has a button for this):
+
+```sh
+adb -s <serial> shell dumpsys deviceidle whitelist +com.ronald.syncclock
+```
+
 ### Unit tests
 
 ```sh

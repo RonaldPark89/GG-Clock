@@ -66,3 +66,17 @@ fun FullScreenPermissionCard(onOpenSettings: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun BatteryCard(onRequest: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("배터리 사용 제한", style = MaterialTheme.typography.titleMedium)
+            Text("배터리 최적화가 켜져 있으면 삼성이 앱을 절전 상태로 보내 알람과 동기화가 멈출 수 있습니다.")
+            Button(onClick = onRequest) { Text("배터리 제한 해제") }
+        }
+    }
+}

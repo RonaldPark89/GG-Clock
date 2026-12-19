@@ -36,6 +36,8 @@ data class PhoneStatus(
     val sleepModeOn: Boolean?,
     /** Whether the app may start Samsung's sleep mode from the background. */
     val canControlSleepMode: Boolean,
+    /** Exempt from battery optimization, so Samsung won't put the app to sleep. */
+    val batteryUnrestricted: Boolean,
 )
 
 private enum class Tab(val title: String, val icon: Int) {
@@ -56,6 +58,7 @@ fun SyncClockApp(
     onOpenFullScreenSettings: () -> Unit,
     onSyncDndNow: () -> Unit,
     onOpenOverlaySettings: () -> Unit,
+    onRequestBatteryExemption: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Alarms) }
     var editing by remember { mutableStateOf<Alarm?>(null) }
@@ -102,6 +105,7 @@ fun SyncClockApp(
                 onToggle = onToggleAlarm,
                 statusCards = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (!status.batteryUnrestricted) BatteryCard(onRequestBatteryExemption)
                         if (!status.fullScreenAllowed) FullScreenPermissionCard(onOpenFullScreenSettings)
                         DndCard(status, onOpenNotificationAccess, onSyncDndNow, onOpenOverlaySettings)
                     }

@@ -62,6 +62,7 @@ data class WatchStatus(
     val dndFilter: Int,
     val bedtimeOn: Boolean,
     val canControlBedtime: Boolean,
+    val batteryUnrestricted: Boolean,
 )
 
 /** Alarm edits go to the phone; each returns false if the phone couldn't be reached. */
@@ -226,7 +227,8 @@ private fun HomeScreen(
                 Text(
                     "방해금지: ${dndLabel(status.dndFilter)}\n취침 모드: ${if (status.bedtimeOn) "켜짐" else "꺼짐"}\n" +
                         (if (status.listenerEnabled) "✅ 방해금지 동기화 켜짐" else "방해금지 권한 필요 (README)") + "\n" +
-                        (if (status.canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)"),
+                        (if (status.canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)") + "\n" +
+                        (if (status.batteryUnrestricted) "✅ 배터리 제한 없음" else "배터리 최적화 켜짐 (README)"),
                     style = MaterialTheme.typography.caption1,
                     textAlign = TextAlign.Center,
                 )

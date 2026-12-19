@@ -1,6 +1,7 @@
 package com.ronald.syncclock.phone
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -41,7 +43,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var status by mutableStateOf(
-        PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true, sleepModeOn = null, canControlSleepMode = false),
+        PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true, sleepModeOn = null, canControlSleepMode = false,
+            batteryUnrestricted = true),
     )
 
     // Keep the DND / sleep mode display live while the screen is visible.
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
                     onOpenFullScreenSettings = ::openFullScreenSettings,
                     onSyncDndNow = ::syncDndNow,
                     onOpenOverlaySettings = ::openOverlaySettings,
+                    onRequestBatteryExemption = ::requestBatteryExemption,
                 )
             }
         }
@@ -118,6 +122,7 @@ class MainActivity : ComponentActivity() {
             fullScreenAllowed = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent(),
             sleepModeOn = BedtimeSync.isPhoneSleepModeOn(this),
             canControlSleepMode = BedtimeSync.canControlPhoneSleepMode(this),
+            batteryUnrestricted = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
         )
     }
 
@@ -161,6 +166,11 @@ class MainActivity : ComponentActivity() {
                 Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, "package:$packageName".toUri()),
             )
         }
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryExemption() {
+        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()))
     }
 
     private fun openOverlaySettings() {
