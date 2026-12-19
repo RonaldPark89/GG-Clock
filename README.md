@@ -1,6 +1,8 @@
 # SyncClock
 
-Galaxy phone + Pixel Watch clock app with alarm, timer, and Do Not Disturb sync.
+**English** | [한국어](README.ko.md)
+
+Galaxy phone + Pixel Watch clock app with alarm, timer, Do Not Disturb, and sleep/bedtime mode sync.
 
 Samsung phones don't get the Pixel-only alarm/DND sync with Pixel Watch. SyncClock
 replaces the phone's clock app and ships a matching Wear OS app, so both devices
@@ -115,9 +117,9 @@ Toggle DND on either device; the other should follow within a second or two.
 ## Roadmap
 
 - [x] Project scaffold
-- [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling (not yet tested on device)
-- [x] Alarm replication to watch; dismiss/snooze sync (not yet tested on device)
-- [x] Timers with two-way sync (not yet tested on device)
+- [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling — ring on device
+- [x] Alarm replication to watch; dismiss/snooze sync — rings on both; dismiss/snooze sync lightly tested
+- [x] Timers with two-way sync — ring on device
 - [x] DND two-way sync — tested on Galaxy (Android 17) + Pixel Watch 5
 - [x] Phone sleep mode ↔ watch bedtime mode — tested on device
-- [x] Alarm add/edit/toggle/delete from the watch
+- [x] Alarm add/edit/toggle/delete from the watch — lightly tested
