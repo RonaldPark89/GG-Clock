@@ -13,7 +13,9 @@ android {
         // Must match the wear app so the Data Layer pairs them.
         applicationId = "com.ronald.syncclock"
         minSdk = 26
-        targetSdk = 35
+        // 34, not 35+: from Android 15, apps targeting 35 that call setInterruptionFilter()
+        // get a separate app-owned DND mode instead of toggling the user's DND switch.
+        targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
     }

@@ -13,7 +13,7 @@ android {
     }
     lint {
         // Libraries have no targetSdk; check against what the apps target.
-        targetSdk = 35
+        targetSdk = 34
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
