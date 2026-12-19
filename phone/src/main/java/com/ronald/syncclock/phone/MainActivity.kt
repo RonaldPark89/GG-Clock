@@ -1,43 +1,96 @@
 package com.ronald.syncclock.phone
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.ronald.syncclock.phone.alarm.AlarmRepository
+import com.ronald.syncclock.phone.ui.PhoneStatus
 import com.ronald.syncclock.phone.ui.SyncClockApp
+import com.ronald.syncclock.phone.ui.SyncClockTheme
+import com.ronald.syncclock.shared.alarm.AlarmFormat
+import com.ronald.syncclock.shared.alarm.AlarmTime
 import com.ronald.syncclock.shared.dnd.DndSync
+import com.ronald.syncclock.shared.model.Alarm
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private var listenerEnabled by mutableStateOf(false)
-    private var dndFilter by mutableIntStateOf(0)
+    private var status by mutableStateOf(PhoneStatus(listenerEnabled = false, dndFilter = 0, fullScreenAllowed = true))
+
+    private val requestNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        requestNotificationPermissionIfNeeded()
+
         setContent {
-            SyncClockApp(
-                listenerEnabled = listenerEnabled,
-                dndFilter = dndFilter,
-                onOpenNotificationAccess = ::openNotificationAccess,
-                onSyncNow = ::syncNow,
-            )
+            val alarms by AlarmRepository.alarms.collectAsState()
+            SyncClockTheme {
+                SyncClockApp(
+                    alarms = alarms,
+                    status = status,
+                    onSaveAlarm = { saveAlarm(it.copy(enabled = true)) },
+                    onToggleAlarm = { alarm, enabled -> saveAlarm(alarm.copy(enabled = enabled)) },
+                    onDeleteAlarm = { AlarmRepository.delete(it) },
+                    onOpenNotificationAccess = ::openNotificationAccess,
+                    onOpenFullScreenSettings = ::openFullScreenSettings,
+                    onSyncDndNow = ::syncDndNow,
+                )
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        listenerEnabled = DndSync.isListenerEnabled(this)
-        dndFilter = DndSync.currentFilter(this)
+        refreshStatus()
+    }
+
+    private fun refreshStatus() {
+        val nm = getSystemService(NotificationManager::class.java)
+        status = PhoneStatus(
+            listenerEnabled = DndSync.isListenerEnabled(this),
+            dndFilter = DndSync.currentFilter(this),
+            fullScreenAllowed = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent(),
+        )
+    }
+
+    /** Saves an edit or toggle; clears any pending snooze and says when it will ring. */
+    private fun saveAlarm(alarm: Alarm) {
+        val saved = alarm.copy(snoozedUntil = null)
+        AlarmRepository.upsert(saved)
+        if (saved.enabled) {
+            AlarmTime.nextTrigger(saved)?.let { next ->
+                val message = AlarmFormat.untilRing(System.currentTimeMillis(), next.toInstant().toEpochMilli())
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun openNotificationAccess() {
@@ -53,8 +106,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun syncNow() {
-        dndFilter = DndSync.currentFilter(this)
-        lifecycleScope.launch { DndSync.onLocalChange(applicationContext, dndFilter, force = true) }
+    private fun openFullScreenSettings() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")),
+            )
+        }
+    }
+
+    private fun syncDndNow() {
+        refreshStatus()
+        lifecycleScope.launch { DndSync.onLocalChange(applicationContext, status.dndFilter, force = true) }
     }
 }

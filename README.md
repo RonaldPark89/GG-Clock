@@ -42,6 +42,12 @@ signed with the same key. The Wearable Data Layer only connects apps that match.
    Notification listener access includes DND access. If DND still isn't applied,
    also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
 
+### Unit tests
+
+```sh
+./gradlew :shared:testDebugUnitTest
+```
+
 ### Checking DND sync
 
 ```sh
@@ -54,6 +60,6 @@ Toggle DND on either device; the other should follow within a second or two.
 
 - [x] Project scaffold
 - [x] DND two-way sync (not yet tested on device)
-- [ ] Alarms on phone (list, edit, repeat, snooze) + exact scheduling
+- [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling (not yet tested on device)
 - [ ] Alarm replication to watch; dismiss/snooze sync
 - [ ] Timers with two-way sync
