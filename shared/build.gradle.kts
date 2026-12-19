@@ -11,6 +11,10 @@ android {
     defaultConfig {
         minSdk = 26
     }
+    lint {
+        // Libraries have no targetSdk; check against what the apps target.
+        targetSdk = 35
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.core.content.ContextCompat
 import com.ronald.syncclock.shared.alarm.AlarmScheduler
 import com.ronald.syncclock.shared.model.TimerStatus
@@ -54,7 +54,7 @@ class SyncClockReceiver : BroadcastReceiver() {
             val intent = Intent(context, SyncClockReceiver::class.java)
                 .setAction(action)
                 // Unique data per item so each gets its own PendingIntent.
-                .setData(Uri.parse("syncclock://$kind/$id"))
+                .setData("syncclock://$kind/$id".toUri())
                 .putExtra(EXTRA_ID, id)
             return PendingIntent.getBroadcast(
                 context, "$kind/$id".hashCode(), intent,

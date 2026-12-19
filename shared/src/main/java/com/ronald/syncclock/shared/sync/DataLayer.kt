@@ -1,7 +1,7 @@
 package com.ronald.syncclock.shared.sync
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.DataItem
@@ -75,7 +75,7 @@ object DataLayer {
     /** Payloads published at [path] by other devices. */
     suspend fun remoteStates(context: Context, path: String): List<ByteArray> {
         val local = localNodeId(context)
-        val buffer = Wearable.getDataClient(context).getDataItems(Uri.parse("wear://*$path")).await()
+        val buffer = Wearable.getDataClient(context).getDataItems("wear://*$path".toUri()).await()
         return try {
             buffer.filter { it.uri.host != local }.mapNotNull { payloadOf(it) }
         } finally {
