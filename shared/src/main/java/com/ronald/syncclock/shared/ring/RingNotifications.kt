@@ -17,8 +17,10 @@ object RingNotifications {
     private const val CHANNEL_ID = "ringing"
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL_ID, "울리는 알람과 타이머", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "알람이나 타이머가 울릴 때 표시됩니다"
+        val channel = NotificationChannel(
+            CHANNEL_ID, context.getString(R.string.ringing_channel_name), NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.ringing_channel_description)
             // RingService plays sound and vibration itself.
             setSound(null, null)
             enableVibration(false)
@@ -49,15 +51,15 @@ object RingNotifications {
         when (ringing) {
             is Ringing.AlarmRing -> builder
                 .setContentTitle(AlarmFormat.time(ringing.alarm.hour, ringing.alarm.minute))
-                .setContentText(ringing.alarm.label.ifBlank { "알람" })
-                .addAction(0, "스누즈 ${AlarmRules.SNOOZE_MINUTES}분", service(1, RingService.snoozeIntent(context)))
-                .addAction(0, "해제", service(2, RingService.dismissIntent(context)))
+                .setContentText(ringing.alarm.label.ifBlank { context.getString(R.string.alarm) })
+                .addAction(0, context.getString(R.string.snooze_minutes, AlarmRules.SNOOZE_MINUTES), service(1, RingService.snoozeIntent(context)))
+                .addAction(0, context.getString(R.string.dismiss), service(2, RingService.dismissIntent(context)))
             is Ringing.TimerRing -> builder
                 .setSmallIcon(R.drawable.ic_timer)
-                .setContentTitle("타이머 종료")
+                .setContentTitle(context.getString(R.string.timer_done))
                 .setContentText(ringing.timer.label.ifBlank { TimerFormat.duration(ringing.timer.durationMs) })
-                .addAction(0, "+1분", service(3, RingService.addMinuteIntent(context)))
-                .addAction(0, "해제", service(2, RingService.dismissIntent(context)))
+                .addAction(0, context.getString(R.string.plus_one_minute), service(3, RingService.addMinuteIntent(context)))
+                .addAction(0, context.getString(R.string.dismiss), service(2, RingService.dismissIntent(context)))
             null -> builder.setContentTitle("SyncClock")
         }
         return builder.build()

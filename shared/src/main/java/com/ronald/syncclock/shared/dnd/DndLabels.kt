@@ -1,12 +1,15 @@
 package com.ronald.syncclock.shared.dnd
 
 import android.app.NotificationManager
+import androidx.annotation.StringRes
+import com.ronald.syncclock.shared.R
 
-/** Human-readable (Korean) name for an interruption filter value. */
-fun dndLabel(filter: Int): String = when (filter) {
-    NotificationManager.INTERRUPTION_FILTER_ALL -> "꺼짐"
-    NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "켜짐 (중요 알림만)"
-    NotificationManager.INTERRUPTION_FILTER_ALARMS -> "켜짐 (알람만)"
-    NotificationManager.INTERRUPTION_FILTER_NONE -> "켜짐 (모두 차단)"
-    else -> "알 수 없음"
+/** String resource naming an interruption filter value. */
+@StringRes
+fun dndLabelRes(filter: Int): Int = when (filter) {
+    NotificationManager.INTERRUPTION_FILTER_ALL -> R.string.dnd_off
+    NotificationManager.INTERRUPTION_FILTER_PRIORITY -> R.string.dnd_priority
+    NotificationManager.INTERRUPTION_FILTER_ALARMS -> R.string.dnd_alarms
+    NotificationManager.INTERRUPTION_FILTER_NONE -> R.string.dnd_none
+    else -> R.string.dnd_unknown
 }

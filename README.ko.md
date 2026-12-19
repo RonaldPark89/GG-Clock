@@ -89,6 +89,13 @@
    알림 리스너 권한에는 방해금지 권한이 포함돼 있습니다. 그래도 방해금지가 적용되지 않으면
    `adb -s <워치-시리얼> shell cmd notification allow_dnd com.ronald.syncclock`도 실행하세요.
 
+### 언어
+
+기기 언어가 한국어면 한국어로, 그 외에는 영어로 표시됩니다. 문구는
+`shared/src/main/res/values`(영어)와 `values-ko`(한국어)에 있고, 시간·반복 요일·남은 시간 표시는
+`AlarmFormat` / `TimerFormat`이 만듭니다. Android 13 이상에서는 SyncClock만 따로 언어를 고를 수도
+있습니다: 설정 → 앱 → SyncClock → 언어.
+
 ### 앱이 꺼지지 않게 하기
 
 SyncClock은 계속 실행돼 있을 필요가 없습니다. 알람과 타이머는 AlarmManager가, Data Layer
@@ -126,3 +133,4 @@ adb -s <시리얼> logcat -s SyncClock/Dnd
 - [x] 방해금지 양방향 연동 — 갤럭시(Android 17) + 픽셀워치 5에서 테스트
 - [x] 폰 수면 모드 ↔ 워치 취침 모드 — 기기에서 테스트
 - [x] 워치에서 알람 추가/수정/켜고 끄기/삭제 — 일부만 테스트
+- [x] 기기 언어에 따라 한국어 / 영어 화면

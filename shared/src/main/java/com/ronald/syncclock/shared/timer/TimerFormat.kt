@@ -1,5 +1,6 @@
 package com.ronald.syncclock.shared.timer
 
+import com.ronald.syncclock.shared.core.Lang
 import kotlin.math.ceil
 
 object TimerFormat {
@@ -13,17 +14,17 @@ object TimerFormat {
         return if (h > 0) "$h:${two(m)}:${two(s)}" else "$m:${two(s)}"
     }
 
-    /** 90 min → "1시간 30분", 45 s → "45초". */
-    fun duration(ms: Long): String {
+    /** 90 min → "1시간 30분" / "1 hr 30 min"; 45 s → "45초" / "45 sec". */
+    fun duration(ms: Long, ko: Boolean = Lang.isKorean()): String {
         val total = ms / 1000
         val h = total / 3600
         val m = total % 3600 / 60
         val s = total % 60
         val parts = buildList {
-            if (h > 0) add("${h}시간")
-            if (m > 0) add("${m}분")
-            if (s > 0) add("${s}초")
+            if (h > 0) add(if (ko) "${h}시간" else "$h hr")
+            if (m > 0) add(if (ko) "${m}분" else "$m min")
+            if (s > 0) add(if (ko) "${s}초" else "$s sec")
         }
-        return parts.joinToString(" ").ifEmpty { "0초" }
+        return parts.joinToString(" ").ifEmpty { if (ko) "0초" else "0 sec" }
     }
 }

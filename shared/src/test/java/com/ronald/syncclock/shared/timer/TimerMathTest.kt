@@ -63,10 +63,14 @@ class TimerMathTest {
         assertEquals("0:01", TimerFormat.clock(1))
         assertEquals("1:05", TimerFormat.clock(65_000))
         assertEquals("1:02:05", TimerFormat.clock(3_725_000))
-        assertEquals("5분", TimerFormat.duration(fiveMin))
-        assertEquals("1시간 30분", TimerFormat.duration(90 * 60_000L))
-        assertEquals("1분 30초", TimerFormat.duration(90_000))
-        assertEquals("45초", TimerFormat.duration(45_000))
+        assertEquals("5분", TimerFormat.duration(fiveMin, ko = true))
+        assertEquals("1시간 30분", TimerFormat.duration(90 * 60_000L, ko = true))
+        assertEquals("1분 30초", TimerFormat.duration(90_000, ko = true))
+        assertEquals("45초", TimerFormat.duration(45_000, ko = true))
+        assertEquals("5 min", TimerFormat.duration(fiveMin, ko = false))
+        assertEquals("1 hr 30 min", TimerFormat.duration(90 * 60_000L, ko = false))
+        assertEquals("1 min 30 sec", TimerFormat.duration(90_000, ko = false))
+        assertEquals("45 sec", TimerFormat.duration(45_000, ko = false))
     }
 
     @Test fun alarmRules() {

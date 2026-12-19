@@ -1,5 +1,7 @@
 package com.ronald.syncclock.phone.ui
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -67,17 +69,17 @@ private fun NewTimerCard(onStart: (Long) -> Unit) {
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("새 타이머", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.new_timer), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 presetsMinutes.forEach { m ->
-                    AssistChip(onClick = { onStart(m * 60_000L) }, label = { Text("${m}분") })
+                    AssistChip(onClick = { onStart(m * 60_000L) }, label = { Text(stringResource(R.string.minutes_short, m)) })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = minutes,
                     onValueChange = { minutes = it.filter(Char::isDigit).take(3) },
-                    label = { Text("분") },
+                    label = { Text(stringResource(R.string.minutes_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
@@ -85,7 +87,7 @@ private fun NewTimerCard(onStart: (Long) -> Unit) {
                 OutlinedTextField(
                     value = seconds,
                     onValueChange = { seconds = it.filter(Char::isDigit).take(2) },
-                    label = { Text("초") },
+                    label = { Text(stringResource(R.string.seconds_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
@@ -93,7 +95,7 @@ private fun NewTimerCard(onStart: (Long) -> Unit) {
                 Button(
                     onClick = { onStart(customMs); minutes = ""; seconds = "" },
                     enabled = customMs > 0,
-                ) { Text("시작") }
+                ) { Text(stringResource(R.string.start)) }
             }
         }
     }
@@ -112,22 +114,22 @@ private fun TimerCard(timer: ClockTimer, actions: TimerActions) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                timer.label.ifBlank { TimerFormat.duration(timer.durationMs) + " 타이머" },
+                timer.label.ifBlank { stringResource(R.string.timer_of, TimerFormat.duration(timer.durationMs)) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                if (ringing) "시간 종료" else TimerFormat.clock(TimerMath.remaining(timer, now)),
+                if (ringing) stringResource(R.string.time_up) else TimerFormat.clock(TimerMath.remaining(timer, now)),
                 style = MaterialTheme.typography.displayMedium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (timer.status) {
-                    TimerStatus.RUNNING -> Button(onClick = { actions.pause(timer.id) }) { Text("일시정지") }
-                    TimerStatus.PAUSED -> Button(onClick = { actions.resume(timer.id) }) { Text("계속") }
-                    TimerStatus.RINGING -> Button(onClick = { actions.remove(timer.id) }) { Text("해제") }
+                    TimerStatus.RUNNING -> Button(onClick = { actions.pause(timer.id) }) { Text(stringResource(R.string.pause)) }
+                    TimerStatus.PAUSED -> Button(onClick = { actions.resume(timer.id) }) { Text(stringResource(R.string.resume)) }
+                    TimerStatus.RINGING -> Button(onClick = { actions.remove(timer.id) }) { Text(stringResource(R.string.dismiss)) }
                 }
-                OutlinedButton(onClick = { actions.addMinute(timer.id) }) { Text("+1분") }
-                if (!ringing) TextButton(onClick = { actions.remove(timer.id) }) { Text("삭제") }
+                OutlinedButton(onClick = { actions.addMinute(timer.id) }) { Text(stringResource(R.string.plus_one_minute)) }
+                if (!ringing) TextButton(onClick = { actions.remove(timer.id) }) { Text(stringResource(R.string.delete)) }
             }
         }
     }

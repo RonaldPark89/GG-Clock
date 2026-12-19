@@ -2,6 +2,8 @@
 
 package com.ronald.syncclock.phone.ui
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,10 +64,10 @@ fun AlarmEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isNew) "알람 추가" else "알람 수정") },
+                title = { Text(stringResource(if (isNew) R.string.add_alarm else R.string.edit_alarm)) },
                 navigationIcon = {
                     IconButton(onClick = onCancel) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -79,7 +81,7 @@ fun AlarmEditScreen(
                                 vibrate = vibrate,
                             ),
                         )
-                    }) { Text("저장") }
+                    }) { Text(stringResource(R.string.save)) }
                 },
             )
         },
@@ -96,7 +98,7 @@ fun AlarmEditScreen(
             TimePicker(state = time)
 
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("반복 · ${AlarmFormat.repeat(days)}", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.repeat_with, AlarmFormat.repeat(days)), style = MaterialTheme.typography.titleSmall)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     (1..7).forEach { day ->
                         DayToggle(
@@ -111,13 +113,13 @@ fun AlarmEditScreen(
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("라벨") },
+                label = { Text(stringResource(R.string.label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("진동", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.vibrate), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = vibrate, onCheckedChange = { vibrate = it })
             }
 
@@ -129,7 +131,7 @@ fun AlarmEditScreen(
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("알람 삭제")
+                    Text(stringResource(R.string.delete_alarm))
                 }
             }
         }

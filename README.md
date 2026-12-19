@@ -88,6 +88,14 @@ The phone passes `AlarmRepository` (source of truth) and plays sound; the watch 
    Notification listener access includes DND access. If DND still isn't applied,
    also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
 
+### Language
+
+The UI is in Korean when the device language is Korean and in English otherwise.
+Strings live in `shared/src/main/res/values` (English) and `values-ko` (Korean);
+time, repeat-day, and duration text comes from `AlarmFormat` / `TimerFormat`.
+On Android 13+ you can also pick SyncClock's language on its own:
+Settings → Apps → SyncClock → Language.
+
 ### Keeping it alive
 
 SyncClock never needs to stay running: AlarmManager wakes it for alarms and
@@ -123,3 +131,4 @@ Toggle DND on either device; the other should follow within a second or two.
 - [x] DND two-way sync — tested on Galaxy (Android 17) + Pixel Watch 5
 - [x] Phone sleep mode ↔ watch bedtime mode — tested on device
 - [x] Alarm add/edit/toggle/delete from the watch — lightly tested
+- [x] Korean / English UI following the device language

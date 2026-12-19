@@ -1,5 +1,7 @@
 package com.ronald.syncclock.wear.ui
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +45,7 @@ import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.ronald.syncclock.shared.alarm.AlarmFormat
-import com.ronald.syncclock.shared.dnd.dndLabel
+import com.ronald.syncclock.shared.dnd.dndLabelRes
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.model.ClockTimer
 import com.ronald.syncclock.shared.model.TimerStatus
@@ -54,7 +56,6 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 private val presetsMinutes = listOf(1, 3, 5, 10)
-private val dayNamesLong = listOf("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
 
 /** Watch status supplied by MainActivity. */
 data class WatchStatus(
@@ -181,16 +182,16 @@ private fun HomeScreen(
     ) {
         ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             // Timers first: they're what you act on from the wrist.
-            item { ListHeader { Text("타이머") } }
+            item { ListHeader { Text(stringResource(R.string.timers)) } }
             newestFirst.forEach { timer ->
                 item(key = timer.id) { TimerChip(timer, onToggle = { timerActions.toggle(timer) }) }
                 if (timer.status != TimerStatus.RINGING) {
                     item(key = "actions-${timer.id}") {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CompactChip(onClick = { timerActions.addMinute(timer.id) }, label = { Text("+1분") })
+                            CompactChip(onClick = { timerActions.addMinute(timer.id) }, label = { Text(stringResource(R.string.plus_one_minute)) })
                             CompactChip(
                                 onClick = { timerActions.remove(timer.id) },
-                                label = { Text("삭제") },
+                                label = { Text(stringResource(R.string.delete)) },
                                 colors = ChipDefaults.secondaryChipColors(),
                             )
                         }
@@ -202,33 +203,39 @@ private fun HomeScreen(
                     pair.forEach { m ->
                         CompactChip(
                             onClick = { timerActions.start(m * 60_000L) },
-                            label = { Text("${m}분") },
+                            label = { Text(stringResource(R.string.minutes_short, m)) },
                             colors = ChipDefaults.secondaryChipColors(),
                         )
                     }
                 }
             }
 
-            item { ListHeader { Text("알람") } }
+            item { ListHeader { Text(stringResource(R.string.alarms)) } }
             items(alarms, key = { it.id }) { alarm ->
                 AlarmChip(alarm, onClick = { onEditAlarm(alarm) }, onToggle = { onToggleAlarm(alarm, it) })
             }
             item {
                 Chip(
                     onClick = onAddAlarm,
-                    label = { Text("+ 알람 추가") },
+                    label = { Text(stringResource(R.string.add_alarm_button)) },
                     colors = ChipDefaults.secondaryChipColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            item { ListHeader { Text("방해금지 · 취침 모드") } }
+            item { ListHeader { Text(stringResource(R.string.dnd_bedtime_header)) } }
             item {
                 Text(
-                    "방해금지: ${dndLabel(status.dndFilter)}\n취침 모드: ${if (status.bedtimeOn) "켜짐" else "꺼짐"}\n" +
-                        (if (status.listenerEnabled) "✅ 방해금지 동기화 켜짐" else "방해금지 권한 필요 (README)") + "\n" +
-                        (if (status.canControlBedtime) "✅ 취침 모드 연동 켜짐" else "취침 모드 권한 필요 (README)") + "\n" +
-                        (if (status.batteryUnrestricted) "✅ 배터리 제한 없음" else "배터리 최적화 켜짐 (README)"),
+                    listOf(
+                        stringResource(R.string.dnd_status, stringResource(dndLabelRes(status.dndFilter))),
+                        stringResource(
+                            R.string.bedtime_status,
+                            stringResource(if (status.bedtimeOn) R.string.state_on else R.string.state_off),
+                        ),
+                        stringResource(if (status.listenerEnabled) R.string.dnd_sync_on else R.string.dnd_permission_needed),
+                        stringResource(if (status.canControlBedtime) R.string.bedtime_sync_on else R.string.bedtime_permission_needed),
+                        stringResource(if (status.batteryUnrestricted) R.string.battery_unrestricted else R.string.battery_optimized),
+                    ).joinToString("\n"),
                     style = MaterialTheme.typography.caption1,
                     textAlign = TextAlign.Center,
                 )
@@ -250,12 +257,12 @@ private fun EditScreen(
     val listState = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = listState) }) {
         ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-            item { ListHeader { Text(if (isNew) "알람 추가" else "알람 수정") } }
+            item { ListHeader { Text(stringResource(if (isNew) R.string.add_alarm else R.string.edit_alarm)) } }
             item {
                 Chip(
                     onClick = onPickTime,
                     label = { Text(AlarmFormat.time(alarm.hour, alarm.minute)) },
-                    secondaryLabel = { Text("시간") },
+                    secondaryLabel = { Text(stringResource(R.string.time)) },
                     colors = ChipDefaults.secondaryChipColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -264,7 +271,7 @@ private fun EditScreen(
                 Chip(
                     onClick = onPickDays,
                     label = { Text(AlarmFormat.repeat(alarm.repeatDays)) },
-                    secondaryLabel = { Text("반복") },
+                    secondaryLabel = { Text(stringResource(R.string.repeat)) },
                     colors = ChipDefaults.secondaryChipColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -273,17 +280,17 @@ private fun EditScreen(
                 ToggleChip(
                     checked = alarm.vibrate,
                     onCheckedChange = onVibrateChange,
-                    label = { Text("진동") },
+                    label = { Text(stringResource(R.string.vibrate)) },
                     toggleControl = { Switch(checked = alarm.vibrate) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            item { Chip(onClick = onSave, label = { Text("저장") }, modifier = Modifier.fillMaxWidth()) }
+            item { Chip(onClick = onSave, label = { Text(stringResource(R.string.save)) }, modifier = Modifier.fillMaxWidth()) }
             if (!isNew) {
                 item {
                     Chip(
                         onClick = onDelete,
-                        label = { Text("삭제") },
+                        label = { Text(stringResource(R.string.delete)) },
                         colors = ChipDefaults.secondaryChipColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -305,11 +312,11 @@ private fun TimeScreen(hour: Int, minute: Int, onConfirm: (Int, Int) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("시간 (24시간)", style = MaterialTheme.typography.caption1)
+        Text(stringResource(R.string.time_24h), style = MaterialTheme.typography.caption1)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Picker(
                 state = hourState,
-                contentDescription = "시",
+                contentDescription = stringResource(R.string.hour),
                 readOnly = focused != 0,
                 onSelected = { focused = 0 },
                 modifier = Modifier.size(width = 64.dp, height = 100.dp),
@@ -317,13 +324,13 @@ private fun TimeScreen(hour: Int, minute: Int, onConfirm: (Int, Int) -> Unit) {
             Text(":", style = MaterialTheme.typography.display2)
             Picker(
                 state = minuteState,
-                contentDescription = "분",
+                contentDescription = stringResource(R.string.minute),
                 readOnly = focused != 1,
                 onSelected = { focused = 1 },
                 modifier = Modifier.size(width = 64.dp, height = 100.dp),
             ) { Text(two(it), style = MaterialTheme.typography.display2) }
         }
-        Button(onClick = { onConfirm(hourState.selectedOption, minuteState.selectedOption) }) { Text("확인") }
+        Button(onClick = { onConfirm(hourState.selectedOption, minuteState.selectedOption) }) { Text(stringResource(R.string.ok)) }
     }
 }
 
@@ -332,12 +339,12 @@ private fun DaysScreen(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
     val listState = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = listState) }) {
         ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-            item { ListHeader { Text("반복 · ${AlarmFormat.repeat(days)}") } }
+            item { ListHeader { Text(stringResource(R.string.repeat_with, AlarmFormat.repeat(days))) } }
             items((1..7).toList()) { day ->
                 ToggleChip(
                     checked = day in days,
                     onCheckedChange = { onChange(if (it) days + day else days - day) },
-                    label = { Text(dayNamesLong[day - 1]) },
+                    label = { Text(AlarmFormat.dayNameLong(day)) },
                     toggleControl = { Checkbox(checked = day in days) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -353,14 +360,16 @@ private fun TimerChip(timer: ClockTimer, onToggle: () -> Unit) {
     val now = if (timer.status == TimerStatus.RUNNING) rememberNow() else System.currentTimeMillis()
     Chip(
         onClick = onToggle,
-        label = { Text(if (ringing) "시간 종료" else TimerFormat.clock(TimerMath.remaining(timer, now))) },
+        label = { Text(if (ringing) stringResource(R.string.time_up) else TimerFormat.clock(TimerMath.remaining(timer, now))) },
         secondaryLabel = {
             Text(
-                when (timer.status) {
-                    TimerStatus.RUNNING -> "탭하여 일시정지"
-                    TimerStatus.PAUSED -> "일시정지됨 · 탭하여 계속"
-                    TimerStatus.RINGING -> "탭하여 해제"
-                },
+                stringResource(
+                    when (timer.status) {
+                        TimerStatus.RUNNING -> R.string.tap_to_pause
+                        TimerStatus.PAUSED -> R.string.paused_tap_to_resume
+                        TimerStatus.RINGING -> R.string.tap_to_dismiss
+                    },
+                ),
             )
         },
         colors = if (timer.status == TimerStatus.PAUSED) ChipDefaults.secondaryChipColors() else ChipDefaults.primaryChipColors(),

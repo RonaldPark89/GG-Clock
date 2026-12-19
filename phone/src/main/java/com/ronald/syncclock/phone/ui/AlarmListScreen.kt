@@ -1,5 +1,7 @@
 package com.ronald.syncclock.phone.ui
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,7 +40,7 @@ fun AlarmListScreen(
         if (alarms.isEmpty()) {
             item {
                 Text(
-                    "알람이 없습니다. + 버튼으로 추가하세요.",
+                    stringResource(R.string.no_alarms),
                     modifier = Modifier.padding(vertical = 24.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -77,7 +79,7 @@ private fun AlarmRow(alarm: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> U
                 if (alarm.enabled && snooze != null && snooze > System.currentTimeMillis()) {
                     val t = Instant.ofEpochMilli(snooze).atZone(ZoneId.systemDefault())
                     Text(
-                        "스누즈 중 · ${AlarmFormat.time(t.hour, t.minute)}에 다시 울림",
+                        stringResource(R.string.snoozed_until, AlarmFormat.time(t.hour, t.minute)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )

@@ -2,6 +2,8 @@
 
 package com.ronald.syncclock.phone.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -40,9 +42,9 @@ data class PhoneStatus(
     val batteryUnrestricted: Boolean,
 )
 
-private enum class Tab(val title: String, val icon: Int) {
-    Alarms("알람", R.drawable.ic_alarm),
-    Timers("타이머", R.drawable.ic_timer),
+private enum class Tab(@StringRes val title: Int, val icon: Int) {
+    Alarms(R.string.alarms, R.drawable.ic_alarm),
+    Timers(R.string.timers, R.drawable.ic_timer),
 }
 
 @Composable
@@ -76,12 +78,12 @@ fun SyncClockApp(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(tab.title) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(tab.title)) }) },
         floatingActionButton = {
             if (tab == Tab.Alarms) {
                 FloatingActionButton(onClick = {
                     editing = Alarm(id = UUID.randomUUID().toString(), hour = 7, minute = 0)
-                }) { Icon(Icons.Default.Add, contentDescription = "알람 추가") }
+                }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_alarm)) }
             }
         },
         bottomBar = {
@@ -91,7 +93,7 @@ fun SyncClockApp(
                         selected = tab == t,
                         onClick = { tab = t },
                         icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                        label = { Text(t.title) },
+                        label = { Text(stringResource(t.title)) },
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.ronald.syncclock.wear
 
+import com.ronald.syncclock.shared.R
 import android.Manifest
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -116,12 +117,12 @@ class MainActivity : ComponentActivity() {
     /** Shows the outcome of an alarm edit sent to the phone; returns [sent]. */
     private fun reportSend(sent: Boolean, saved: Alarm?): Boolean {
         val message = when {
-            !sent -> "폰과 연결되지 않아 저장하지 못했습니다"
-            saved == null -> "삭제했습니다"
-            !saved.enabled -> "알람을 껐습니다"
+            !sent -> getString(R.string.phone_unreachable)
+            saved == null -> getString(R.string.deleted)
+            !saved.enabled -> getString(R.string.alarm_turned_off)
             else -> AlarmTime.nextTrigger(saved)
                 ?.let { AlarmFormat.untilRing(System.currentTimeMillis(), it.toInstant().toEpochMilli()) }
-                ?: "저장했습니다"
+                ?: getString(R.string.saved)
         }
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
         return sent

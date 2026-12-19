@@ -1,5 +1,7 @@
 package com.ronald.syncclock.phone.ring
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -83,12 +85,12 @@ private fun RingScreen(ringing: Ringing?, onSecondary: () -> Unit, onDismiss: ()
         is Ringing.AlarmRing -> Triple(
             AlarmFormat.time(ringing.alarm.hour, ringing.alarm.minute),
             ringing.alarm.label,
-            "스누즈 ${AlarmRules.SNOOZE_MINUTES}분",
+            stringResource(R.string.snooze_minutes, AlarmRules.SNOOZE_MINUTES),
         )
         is Ringing.TimerRing -> Triple(
-            "타이머 종료",
+            stringResource(R.string.timer_done),
             ringing.timer.label.ifBlank { TimerFormat.duration(ringing.timer.durationMs) },
-            "+1분",
+            stringResource(R.string.plus_one_minute),
         )
         null -> Triple("", "", "")
     }
@@ -109,7 +111,7 @@ private fun RingScreen(ringing: Ringing?, onSecondary: () -> Unit, onDismiss: ()
                     Text(secondaryLabel)
                 }
                 Button(onClick = onDismiss, modifier = Modifier.size(width = 140.dp, height = 64.dp)) {
-                    Text("해제")
+                    Text(stringResource(R.string.dismiss))
                 }
             }
         }

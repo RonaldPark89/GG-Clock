@@ -1,5 +1,7 @@
 package com.ronald.syncclock.wear.ring
 
+import com.ronald.syncclock.shared.R
+import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -66,10 +68,14 @@ class RingActivity : ComponentActivity() {
 private fun RingScreen(ringing: Ringing?, onSecondary: () -> Unit, onDismiss: () -> Unit) {
     val title = when (ringing) {
         is Ringing.AlarmRing -> AlarmFormat.time(ringing.alarm.hour, ringing.alarm.minute)
-        is Ringing.TimerRing -> "타이머 종료"
+        is Ringing.TimerRing -> stringResource(R.string.timer_done)
         null -> ""
     }
-    val secondary = if (ringing is Ringing.TimerRing) "+1분" else "스누즈 ${AlarmRules.SNOOZE_MINUTES}분"
+    val secondary = if (ringing is Ringing.TimerRing) {
+        stringResource(R.string.plus_one_minute)
+    } else {
+        stringResource(R.string.snooze_minutes, AlarmRules.SNOOZE_MINUTES)
+    }
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,7 +86,7 @@ private fun RingScreen(ringing: Ringing?, onSecondary: () -> Unit, onDismiss: ()
         if (!label.isNullOrBlank()) Text(label, style = MaterialTheme.typography.body2)
         Chip(
             onClick = onDismiss,
-            label = { Text("해제") },
+            label = { Text(stringResource(R.string.dismiss)) },
             modifier = Modifier.fillMaxWidth(),
         )
         Chip(
