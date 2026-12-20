@@ -71,7 +71,10 @@ fun TimerPage(
         if (timers.size > lastCount) pager.animateScrollToPage(0)
         lastCount = timers.size
     }
-    LaunchedEffect(isCurrentPage) { if (isCurrentPage) runCatching { focus.requestFocus() } }
+    LaunchedEffect(isCurrentPage) {
+        // Throws if the pager hasn't attached the page yet; it will get focus next time.
+        if (isCurrentPage) try { focus.requestFocus() } catch (_: IllegalStateException) { }
+    }
 
     Box(
         Modifier

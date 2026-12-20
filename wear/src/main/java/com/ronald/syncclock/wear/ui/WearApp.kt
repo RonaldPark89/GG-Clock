@@ -107,9 +107,10 @@ fun WearApp(
                             nav.navigate(Routes.SET_ALARM)
                         },
                         onToggleAlarm = { alarm, enabled ->
-                            scope.launch { alarmActions.save(alarm.copy(enabled = enabled, snoozedUntil = null)) }
+                            // The action shows a toast if the phone can't be reached.
+                            scope.launch { val _ = alarmActions.save(alarm.copy(enabled = enabled, snoozedUntil = null)) }
                         },
-                        onDeleteAlarm = { alarm -> scope.launch { alarmActions.delete(alarm.id) } },
+                        onDeleteAlarm = { alarm -> scope.launch { val _ = alarmActions.delete(alarm.id) } },
                     )
                 }
                 composable(Routes.SET_ALARM) {

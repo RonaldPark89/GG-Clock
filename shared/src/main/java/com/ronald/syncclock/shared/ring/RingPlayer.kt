@@ -28,7 +28,11 @@ class RingPlayer(private val context: Context) {
     }
 
     fun stop() {
-        player?.runCatching { stop(); release() }
+        player?.let {
+            // stop() throws if playback never started; release() is always safe.
+            try { it.stop() } catch (_: IllegalStateException) { }
+            it.release()
+        }
         player = null
         vibrator?.cancel()
         vibrator = null
