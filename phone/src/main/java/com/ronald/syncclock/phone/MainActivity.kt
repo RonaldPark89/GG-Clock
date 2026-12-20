@@ -151,10 +151,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         val on = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
-        runCatching {
+        try {
             nm.setInterruptionFilter(
                 if (on) NotificationManager.INTERRUPTION_FILTER_ALL else NotificationManager.INTERRUPTION_FILTER_PRIORITY,
             )
+        } catch (e: SecurityException) {
+            android.util.Log.w("SyncClock/Dnd", "DND access was revoked", e)
         }
         refreshStatus()
     }
