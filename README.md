@@ -18,7 +18,7 @@ label field). Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
 rendered with headless Chrome).
 
 - **Same three sections, same order** on both devices: Timer → Alarm → Do Not Disturb.
-- **Color means feature**: orange for timers, blue for alarms, purple for DND and sleep/bedtime.
+- **Color means feature**: sage green for timers, mint for alarms, slate for DND and sleep/bedtime.
 - **One way to set time**: timers and alarms share a three-column time wheel.
   Tap a column, then turn the crown (watch) or swipe (phone).
 

@@ -1,4 +1,4 @@
-// Screen builders for the SyncClock mockups. Each returns an HTML string.
+// Screen builders for the GG Clock mockups. Each returns an HTML string.
 const ICON = {
   plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
   check: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z',
@@ -51,11 +51,11 @@ function wheel(cols, accent, dim, scale = 1) {
     }
     const f = col.focus;
     return `<div class="col" style="width:${colW}px">
-      <div style="font-size:${small}px;color:#55555f;height:${small * 1.25}px">${col.prev}</div>
+      <div style="font-size:${small}px;color:#6E7A74;height:${small * 1.25}px">${col.prev}</div>
       <div class="ctr" style="width:${colW}px;height:${big * 1.28}px;border-radius:${18 * scale}px;
         background:${f ? dim : 'transparent'};${f ? `box-shadow:inset 0 0 0 ${1.5 * scale}px ${accent};` : ''}
         font-size:${big}px;font-weight:700;letter-spacing:-1px;color:${f ? accent : '#fff'}">${col.v}</div>
-      <div style="font-size:${small}px;color:#55555f;height:${small * 1.25}px">${col.next}</div>
+      <div style="font-size:${small}px;color:#6E7A74;height:${small * 1.25}px">${col.next}</div>
       <div style="font-size:${10.5 * scale}px;color:var(--faint);margin-top:${2 * scale}px;letter-spacing:.4px">${col.label}</div>
     </div>`;
   });
@@ -79,12 +79,12 @@ function dayRow(on, d = 24, gap = 4, fs = 10) {
   }).join('')}</div>`;
 }
 const quick = (labels, fs = 11, pad = '4px 10px') => `<div class="row" style="gap:6px">${labels.map(t =>
-  `<div style="padding:${pad};border-radius:14px;border:1.5px solid var(--timerDim);background:#1a140c;color:var(--timer);font-size:${fs}px;font-weight:700;white-space:nowrap">${t}</div>`).join('')}</div>`;
+  `<div style="padding:${pad};border-radius:14px;border:1.5px solid var(--timerDim);background:#0E1A15;color:var(--timer);font-size:${fs}px;font-weight:700;white-space:nowrap">${t}</div>`).join('')}</div>`;
 
 /* ---------- Watch screens ---------- */
 const W = (inner) => `<div class="w"><div class="clock">10:09</div>${inner}</div>`;
 const dots = (n, cur, color = '#fff') => `<div class="a row" style="left:0;right:0;bottom:9px;justify-content:center;gap:5px">${
-  Array.from({ length: n }, (_, i) => `<div style="width:${i === cur ? 6 : 5}px;height:${i === cur ? 6 : 5}px;border-radius:50%;background:${i === cur ? color : '#55555E'}"></div>`).join('')}</div>`;
+  Array.from({ length: n }, (_, i) => `<div style="width:${i === cur ? 6 : 5}px;height:${i === cur ? 6 : 5}px;border-radius:50%;background:${i === cur ? color : '#55605A'}"></div>`).join('')}</div>`;
 
 const watch = {
   timerHome: () => W(curved('New timer') +
@@ -106,10 +106,10 @@ const watch = {
       <div class="switch on" style="background:var(--alarmDim);color:var(--alarm);transform:scale(.8)"></div></div>` +
     `<div class="a row" style="left:44px;right:44px;top:222px;height:42px;border-radius:21px;background:var(--surface);padding:0 10px 0 18px;justify-content:space-between;opacity:.75">
       <div><div style="font-size:13px;font-weight:700;color:var(--muted)">7:00 AM</div><div style="font-size:10px;color:var(--faint)">Once</div></div>
-      <div class="switch off" style="background:#2b2b33;color:#77777f;transform:scale(.7)"></div></div>` + dots(3, 1)),
+      <div class="switch off" style="background:#2C3632;color:#6A7570;transform:scale(.7)"></div></div>` + dots(3, 1)),
   dnd: () => W(curved('Synced with phone') +
     disc(100, 146, 92, 'var(--mode)', `<div class="col" style="color:var(--onMode)">${ic('dnd', 24)}<b style="font-size:13px;margin-top:2px">DND</b><span style="font-size:11px">On</span></div>`) +
-    disc(200, 146, 92, 'var(--surface)', `<div class="col" style="color:#D0D0D8">${ic('moon', 24)}<span style="font-size:13px;font-weight:600;margin-top:2px">Bedtime</span><span style="font-size:11px;color:var(--faint)">Off</span></div>`, 'box-shadow:inset 0 0 0 2px var(--outline)') +
+    disc(200, 146, 92, 'var(--surface)', `<div class="col" style="color:#D6DDD9">${ic('moon', 24)}<span style="font-size:13px;font-weight:600;margin-top:2px">Bedtime</span><span style="font-size:11px;color:var(--faint)">Off</span></div>`, 'box-shadow:inset 0 0 0 2px var(--outline)') +
     `<div class="a" style="left:0;right:0;top:222px;text-align:center;font-size:11px;color:var(--faint)">DND ✓ · Bedtime ✓</div>` + dots(3, 2)),
   setTimer: () => W(curved('Set timer') + `<div class="c" style="left:150px;top:128px">${timerWheel(0.92)}</div>` +
     `<div class="c" style="left:150px;top:210px">${quick(['+1 min', '+5 min', '+10 min'])}</div>` +
@@ -154,15 +154,15 @@ const phone = {
     [['7:30 AM', 'Mon–Fri', true], ['9:00 AM', 'Sat, Sun · Gym', true], ['7:00 AM', 'Once', false]].map(([t, s, on], i) =>
       `<div class="card" style="top:${352 + i * 86}px;justify-content:space-between;${on ? '' : 'opacity:.6'}"><div>
         <div style="font-size:24px;font-weight:700;letter-spacing:-.5px">${t}</div><div style="font-size:13px;color:var(--muted)">${s}</div></div>
-        <div class="switch ${on ? 'on' : 'off'}" style="background:${on ? 'var(--alarmDim)' : '#2b2b33'};color:${on ? 'var(--alarm)' : '#77777f'}"></div></div>`).join('') +
+        <div class="switch ${on ? 'on' : 'off'}" style="background:${on ? 'var(--alarmDim)' : '#2C3632'};color:${on ? 'var(--alarm)' : '#6A7570'}"></div></div>`).join('') +
     fab('var(--alarm)', 'var(--onAlarm)'), 1),
   dnd: () => P(`<div class="title">Do Not Disturb</div><div class="a" style="left:24px;top:90px;font-size:14px;color:var(--muted)">Synced with Pixel Watch 5</div>` +
     disc(100, 212, 136, 'var(--mode)', `<div class="col" style="color:var(--onMode)">${ic('dnd', 34)}<b style="font-size:17px;margin-top:4px">DND</b><span style="font-size:13px">On · priority</span></div>`) +
-    disc(260, 212, 136, 'var(--surface)', `<div class="col" style="color:#D0D0D8">${ic('moon', 34)}<b style="font-size:17px;margin-top:4px">Sleep mode</b><span style="font-size:13px;color:var(--faint)">Off</span></div>`, 'box-shadow:inset 0 0 0 2px var(--outline)') +
+    disc(260, 212, 136, 'var(--surface)', `<div class="col" style="color:#D6DDD9">${ic('moon', 34)}<b style="font-size:17px;margin-top:4px">Sleep mode</b><span style="font-size:13px;color:var(--faint)">Off</span></div>`, 'box-shadow:inset 0 0 0 2px var(--outline)') +
     `<div class="a" style="left:24px;right:24px;top:296px;text-align:center;font-size:12.5px;color:var(--faint)">Phone sleep mode ↔ watch bedtime mode</div>` +
     `<div class="a" style="left:16px;right:16px;top:336px;border-radius:28px;background:var(--surface);padding:8px 20px">${
       [['Notification access', 'Allowed'], ['Display over other apps', 'Allowed'], ['Battery', 'Unrestricted'], ['Watch', 'Connected']].map(([a, b], i) =>
-        `<div class="row" style="justify-content:space-between;height:48px;${i ? 'border-top:1px solid #2a2a31' : ''}"><span style="font-size:15px">${a}</span>
+        `<div class="row" style="justify-content:space-between;height:48px;${i ? 'border-top:1px solid #1E2723' : ''}"><span style="font-size:15px">${a}</span>
          <span class="row" style="gap:6px;font-size:13px;color:var(--muted)">${b}${ic('ok', 18, 'var(--mode)')}</span></div>`).join('')}</div>` +
     `<div class="a ctr" style="left:70px;right:70px;top:566px;height:46px;border-radius:23px;box-shadow:inset 0 0 0 1.5px var(--mode);color:var(--mode);font-weight:600;font-size:15px;gap:8px">${ic('watch', 18, 'var(--mode)')}Send to watch now</div>`, 2),
   setTimer: () => P(`<div class="topbar">${ic('back', 24)}Set timer</div>` +
