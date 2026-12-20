@@ -20,9 +20,10 @@ class RingPlayer(private val context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    fun start(sound: Boolean, vibrate: Boolean) {
+    /** @param soundUri a bundled sound, or null for the device's alarm sound. */
+    fun start(sound: Boolean, vibrate: Boolean, soundUri: android.net.Uri? = null) {
         stop()
-        if (sound) playSound()
+        if (sound) playSound(soundUri)
         if (vibrate) vibrate()
     }
 
@@ -33,8 +34,9 @@ class RingPlayer(private val context: Context) {
         vibrator = null
     }
 
-    private fun playSound() {
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
+    private fun playSound(soundUri: android.net.Uri?) {
+        val uri = soundUri
+            ?: RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: return

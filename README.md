@@ -142,6 +142,13 @@ adb -s <serial> logcat -s SyncClock/Dnd
 
 Toggle DND on either device; the other should follow within a second or two.
 
+## Alarm sounds
+
+Each alarm can ring with the device's alarm sound or one of six frog sounds
+(set in the phone app's alarm editor; new alarms start with *Croaking frog*).
+The frog sounds are edited Pixabay recordings under the Pixabay Content
+License, not this project's license; see [tools/sounds/CREDITS.md](tools/sounds/CREDITS.md).
+
 ## Support
 
 GG Clock is free and open source. If it's useful to you, you can support its

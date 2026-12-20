@@ -34,3 +34,6 @@ google-services.json
 # Android Profiling
 *.hprof
 .DS_Store
+
+# Downloaded sound originals (Pixabay Content License): never commit
+tools/sounds/originals/

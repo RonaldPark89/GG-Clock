@@ -122,4 +122,14 @@
     <string name="timer_label_fallback">%s timer</string>
     <string name="support_title">Support GG Clock</string>
     <string name="support_body">GG Clock is free. If it helps you, you can support its development on GitHub Sponsors.</string>
+    <string name="sound">Sound</string>
+    <string name="sound_system">Device alarm sound</string>
+    <string name="sound_tap_to_preview">Tap a sound to hear it</string>
+    <string name="done">Done</string>
+    <string name="sound_frog_croak">Croaking frog</string>
+    <string name="sound_frog_ribbit">Ribbit</string>
+    <string name="sound_frog_loud">Loud croaker</string>
+    <string name="sound_frog_river">Frog by the stream</string>
+    <string name="sound_frog_paddy">Rice paddy chorus</string>
+    <string name="sound_frog_forest">Frogs and birds</string>
 </resources>

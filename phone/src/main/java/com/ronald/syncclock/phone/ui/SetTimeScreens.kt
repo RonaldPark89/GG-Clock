@@ -1,5 +1,11 @@
 package com.ronald.syncclock.phone.ui
 
+import com.ronald.syncclock.shared.ring.SoundPreview
+import com.ronald.syncclock.shared.alarm.AlarmSounds
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -180,7 +186,22 @@ fun SetAlarmScreen(initial: Alarm, isNew: Boolean, onSave: (Alarm) -> Unit, onDe
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            var pickingSound by remember { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp))
+                    .clickable { pickingSound = true }.padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SymbolIcon(Symbols.Music, tint = Palette.muted, size = 20.dp)
+                Text(stringResource(R.string.sound), fontSize = 15.sp, color = Palette.muted,
+                    modifier = Modifier.weight(1f).padding(start = 10.dp))
+                Text(stringResource(AlarmSounds.find(alarm.sound).name), fontSize = 15.sp, color = Palette.alarm,
+                    fontWeight = FontWeight.SemiBold)
+            }
+            if (pickingSound) {
+                SoundPicker(selected = alarm.sound, onPick = { alarm = alarm.copy(sound = it) }, onDismiss = { pickingSound = false })
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 SymbolIcon(Symbols.Vibrate, tint = Palette.muted, size = 20.dp)
                 Text(stringResource(R.string.vibrate), fontSize = 15.sp, color = Palette.muted,
                     modifier = Modifier.weight(1f).padding(start = 10.dp))
@@ -223,4 +244,39 @@ private fun PrimaryCircle(
             Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (enabled) onColor else Palette.faint)
         }
     }
+}
+
+/** Pick an alarm sound; tapping one plays it once at alarm volume. */
+@Composable
+private fun SoundPicker(selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val preview = remember { SoundPreview(context) }
+    DisposableEffect(Unit) { onDispose { preview.stop() } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Palette.surface,
+        title = { Text(stringResource(R.string.sound)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.sound_tap_to_preview), fontSize = 13.sp, color = Palette.faint,
+                    modifier = Modifier.padding(bottom = 8.dp))
+                AlarmSounds.all.forEach { sound ->
+                    val on = sound.id == selected
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .background(if (on) Palette.alarmDim else Color.Transparent)
+                            .clickable { onPick(sound.id); preview.play(sound.id) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SymbolIcon(Symbols.Music, tint = if (on) Palette.alarm else Palette.faint, size = 18.dp)
+                        Text(stringResource(sound.name), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(start = 12.dp),
+                            color = if (on) Palette.alarm else Color.White, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                        if (on) SymbolIcon(Symbols.Check, tint = Palette.alarm, size = 20.dp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done), color = Palette.alarm) } },
+    )
 }

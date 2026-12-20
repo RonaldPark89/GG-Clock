@@ -122,4 +122,14 @@
     <string name="timer_label_fallback">%s 타이머</string>
     <string name="support_title">개굴 후원하기</string>
     <string name="support_body">개굴은 무료예요. 도움이 됐다면 GitHub Sponsors로 개발을 후원할 수 있어요.</string>
+    <string name="sound">알람음</string>
+    <string name="sound_system">기기 기본 알람음</string>
+    <string name="sound_tap_to_preview">소리를 누르면 미리 들을 수 있어요</string>
+    <string name="done">완료</string>
+    <string name="sound_frog_croak">개굴개굴</string>
+    <string name="sound_frog_ribbit">개굴!</string>
+    <string name="sound_frog_loud">우렁찬 개구리</string>
+    <string name="sound_frog_river">냇가 개구리</string>
+    <string name="sound_frog_paddy">논 개구리 합창</string>
+    <string name="sound_frog_forest">숲속 개구리와 새</string>
 </resources>

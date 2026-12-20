@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.ServiceCompat
+import com.ronald.syncclock.shared.alarm.AlarmSounds
 import com.ronald.syncclock.shared.core.SyncClockCore
 import com.ronald.syncclock.shared.model.AlarmEvent
 import com.ronald.syncclock.shared.sync.DataLayer
@@ -92,8 +93,12 @@ class RingService : Service() {
             stopRinging()
             return
         }
-        val vibrate = (ringing as? Ringing.AlarmRing)?.alarm?.vibrate ?: true
-        player.start(sound = SyncClockCore.playSound, vibrate = vibrate)
+        val alarm = (ringing as? Ringing.AlarmRing)?.alarm
+        player.start(
+            sound = SyncClockCore.playSound,
+            vibrate = alarm?.vibrate ?: true,
+            soundUri = alarm?.let { AlarmSounds.uri(this, it.sound) },
+        )
         handler.removeCallbacks(timeout)
         handler.postDelayed(timeout, TIMEOUT_MS)
     }

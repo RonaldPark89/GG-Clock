@@ -143,6 +143,13 @@ adb -s <시리얼> logcat -s SyncClock/Dnd
 
 어느 쪽에서든 방해금지를 켜거나 끄면, 1~2초 안에 다른 기기도 따라 바뀌어야 합니다.
 
+## 알람음
+
+알람마다 기기 기본 알람음이나 개구리 소리 6가지 중 하나를 고를 수 있습니다(폰 앱의 알람 편집에서
+설정, 새 알람은 *개굴개굴*로 시작). 개구리 소리는 Pixabay 녹음을 편집한 것으로, 이 프로젝트의
+라이선스가 아니라 Pixabay Content License를 따릅니다. 출처는
+[tools/sounds/CREDITS.md](tools/sounds/CREDITS.md)에 있습니다.
+
 ## 후원
 
 개굴은 무료 오픈소스입니다. 도움이 됐다면 [GitHub Sponsors](https://github.com/sponsors/RonaldPark89)로

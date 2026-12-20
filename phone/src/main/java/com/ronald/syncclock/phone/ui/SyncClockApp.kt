@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ronald.syncclock.shared.R
+import com.ronald.syncclock.shared.alarm.AlarmSounds
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.model.ClockTimer
 import java.util.UUID
@@ -84,7 +85,10 @@ fun SyncClockApp(
             if (tab == Tab.Alarm) {
                 FloatingActionButton(
                     onClick = {
-                        editing = Alarm(id = UUID.randomUUID().toString(), hour = 7, minute = 0, repeatDays = (1..5).toSet())
+                        editing = Alarm(
+                            id = UUID.randomUUID().toString(), hour = 7, minute = 0, repeatDays = (1..5).toSet(),
+                            sound = AlarmSounds.DEFAULT_FOR_NEW,
+                        )
                     },
                     containerColor = Palette.alarm,
                     contentColor = Palette.onAlarm,

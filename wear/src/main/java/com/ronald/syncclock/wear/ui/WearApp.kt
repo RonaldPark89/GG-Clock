@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.ronald.syncclock.shared.alarm.AlarmSounds
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.model.ClockTimer
 import kotlinx.coroutines.launch
@@ -93,7 +94,10 @@ fun WearApp(
                         statusActions = statusActions,
                         onCustomTimer = { nav.navigate(Routes.SET_TIMER) },
                         onAddAlarm = {
-                            draft = Alarm(id = UUID.randomUUID().toString(), hour = 7, minute = 0, repeatDays = (1..5).toSet())
+                            draft = Alarm(
+                                id = UUID.randomUUID().toString(), hour = 7, minute = 0, repeatDays = (1..5).toSet(),
+                                sound = AlarmSounds.DEFAULT_FOR_NEW,
+                            )
                             isNew = true
                             nav.navigate(Routes.SET_ALARM)
                         },
