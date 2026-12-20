@@ -120,4 +120,6 @@
     <string name="snooze">Snooze</string>
     <string name="hold_to_delete_alarm">Hold an alarm to delete it</string>
     <string name="timer_label_fallback">%s timer</string>
+    <string name="support_title">Support GG Clock</string>
+    <string name="support_body">GG Clock is free. If it helps you, you can support its development on GitHub Sponsors.</string>
 </resources>

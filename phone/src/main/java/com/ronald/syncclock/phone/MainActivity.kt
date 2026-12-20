@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
                         requestBatteryExemption = ::requestBatteryExemption,
                         openFullScreenSettings = ::openFullScreenSettings,
                         syncNow = ::syncDndNow,
+                        openSponsor = { startActivity(Intent(Intent.ACTION_VIEW, SPONSOR_URL.toUri())) },
                     ),
                 )
             }
@@ -215,5 +216,9 @@ class MainActivity : ComponentActivity() {
             DndSync.onLocalChange(applicationContext, status.dndFilter, force = true)
             BedtimeSync.onLocalChange(applicationContext, force = true)
         }
+    }
+
+    companion object {
+        private const val SPONSOR_URL = "https://github.com/sponsors/RonaldPark89"
     }
 }

@@ -120,4 +120,6 @@
     <string name="snooze">스누즈</string>
     <string name="hold_to_delete_alarm">알람을 길게 누르면 삭제돼요</string>
     <string name="timer_label_fallback">%s 타이머</string>
+    <string name="support_title">개굴 후원하기</string>
+    <string name="support_body">개굴은 무료예요. 도움이 됐다면 GitHub Sponsors로 개발을 후원할 수 있어요.</string>
 </resources>

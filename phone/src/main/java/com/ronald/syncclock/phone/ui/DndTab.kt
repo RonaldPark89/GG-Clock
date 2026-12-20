@@ -56,6 +56,7 @@ data class DndActions(
     val requestBatteryExemption: () -> Unit,
     val openFullScreenSettings: () -> Unit,
     val syncNow: () -> Unit,
+    val openSponsor: () -> Unit,
 )
 
 @Composable
@@ -140,6 +141,8 @@ fun DndTab(status: PhoneStatus, actions: DndActions, contentPadding: PaddingValu
             SymbolIcon(Symbols.Watch, tint = Palette.mode, size = 18.dp)
             Text(stringResource(R.string.send_to_watch_now), color = Palette.mode, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         }
+        Spacer(Modifier.height(32.dp))
+        SupportCard(actions.openSponsor)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -184,6 +187,28 @@ private fun StatusRow(label: String, ok: Boolean, okText: String, onFix: (() -> 
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             )
             else -> Text(notOkText.orEmpty(), fontSize = 13.sp, color = Palette.warn)
+        }
+    }
+}
+
+/** Link to GitHub Sponsors: the app is free, support is optional. */
+@Composable
+private fun SupportCard(onClick: () -> Unit) {
+    val pink = Color(0xFFEA4AAA)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Palette.surface)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        SymbolIcon(Symbols.Heart, tint = pink, size = 26.dp)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.support_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.support_body), fontSize = 12.5.sp, color = Palette.muted)
         }
     }
 }

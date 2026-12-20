@@ -2,7 +2,7 @@
 
 한국어로는 **개굴**, 영어로는 **GG Clock**으로 표시됩니다 (Galaxy + Google). 코드와 패키지 이름은 그대로 SyncClock입니다.
 
-[English](README.md) | **한국어**
+[English](README.md) | **한국어** · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89)
 
 갤럭시 폰과 픽셀워치에서 알람, 타이머, 방해금지, 수면/취침 모드를 함께 동기화하는 시계 앱입니다.
 
@@ -142,6 +142,11 @@ adb -s <시리얼> logcat -s SyncClock/Dnd
 ```
 
 어느 쪽에서든 방해금지를 켜거나 끄면, 1~2초 안에 다른 기기도 따라 바뀌어야 합니다.
+
+## 후원
+
+개굴은 무료 오픈소스입니다. 도움이 됐다면 [GitHub Sponsors](https://github.com/sponsors/RonaldPark89)로
+개발을 후원할 수 있어요. 폰 앱에서도 갈 수 있습니다(방해금지 탭 → 개굴 후원하기).
 
 ## 로드맵
 

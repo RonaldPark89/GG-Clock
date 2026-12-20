@@ -2,7 +2,7 @@
 
 Shown as **GG Clock** in English and **개굴** in Korean (Galaxy + Google). The code and package still use the name SyncClock.
 
-**English** | [한국어](README.ko.md)
+**English** | [한국어](README.ko.md) · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89)
 
 Galaxy phone + Pixel Watch clock app with alarm, timer, Do Not Disturb, and sleep/bedtime mode sync.
 
@@ -141,6 +141,12 @@ adb -s <serial> logcat -s SyncClock/Dnd
 ```
 
 Toggle DND on either device; the other should follow within a second or two.
+
+## Support
+
+GG Clock is free and open source. If it's useful to you, you can support its
+development on [GitHub Sponsors](https://github.com/sponsors/RonaldPark89).
+The phone app links there too (DND tab → Support GG Clock).
 
 ## Roadmap
 
