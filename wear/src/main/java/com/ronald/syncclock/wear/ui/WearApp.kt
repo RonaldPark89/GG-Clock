@@ -58,9 +58,8 @@ data class StatusActions(
 
 private object Routes {
     const val HOME = "home"
-    const val EDIT = "edit"
-    const val TIME = "time"
-    const val CUSTOM_TIMER = "customTimer"
+    const val SET_ALARM = "setAlarm"
+    const val SET_TIMER = "setTimer"
 }
 
 @Composable
@@ -92,29 +91,29 @@ fun WearApp(
                         status = currentStatus,
                         timerActions = timerActions,
                         statusActions = statusActions,
-                        onCustomTimer = { nav.navigate(Routes.CUSTOM_TIMER) },
+                        onCustomTimer = { nav.navigate(Routes.SET_TIMER) },
                         onAddAlarm = {
                             draft = Alarm(id = UUID.randomUUID().toString(), hour = 7, minute = 0, repeatDays = (1..5).toSet())
                             isNew = true
-                            nav.navigate(Routes.EDIT)
+                            nav.navigate(Routes.SET_ALARM)
                         },
                         onEditAlarm = {
                             draft = it
                             isNew = false
-                            nav.navigate(Routes.EDIT)
+                            nav.navigate(Routes.SET_ALARM)
                         },
                         onToggleAlarm = { alarm, enabled ->
                             scope.launch { alarmActions.save(alarm.copy(enabled = enabled, snoozedUntil = null)) }
                         },
+                        onDeleteAlarm = { alarm -> scope.launch { alarmActions.delete(alarm.id) } },
                     )
                 }
-                composable(Routes.EDIT) {
+                composable(Routes.SET_ALARM) {
                     val current = draft ?: return@composable
-                    AlarmEditScreen(
+                    SetAlarmScreen(
                         alarm = current,
                         isNew = isNew,
                         onChange = { draft = it },
-                        onPickTime = { nav.navigate(Routes.TIME) },
                         onSave = {
                             scope.launch {
                                 if (alarmActions.save(current.copy(enabled = true, snoozedUntil = null))) {
@@ -122,23 +121,11 @@ fun WearApp(
                                 }
                             }
                         },
-                        onDelete = {
-                            scope.launch {
-                                if (alarmActions.delete(current.id)) nav.popBackStack(Routes.HOME, inclusive = false)
-                            }
-                        },
                     )
                 }
-                composable(Routes.TIME) {
-                    val current = draft ?: return@composable
-                    AlarmTimePicker(current.hour, current.minute) { h, m ->
-                        draft = current.copy(hour = h, minute = m)
-                        nav.popBackStack()
-                    }
-                }
-                composable(Routes.CUSTOM_TIMER) {
-                    CustomTimerPicker { durationMs ->
-                        if (durationMs > 0) timerActions.start(durationMs)
+                composable(Routes.SET_TIMER) {
+                    SetTimerScreen { durationMs ->
+                        timerActions.start(durationMs)
                         nav.popBackStack()
                     }
                 }
@@ -159,13 +146,14 @@ private fun HomePager(
     onAddAlarm: () -> Unit,
     onEditAlarm: (Alarm) -> Unit,
     onToggleAlarm: (Alarm, Boolean) -> Unit,
+    onDeleteAlarm: (Alarm) -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { 3 })
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(state = pagerState) { page ->
             when (page) {
                 0 -> TimerPage(timers, timerActions, isCurrentPage = pagerState.currentPage == 0, onCustom = onCustomTimer)
-                1 -> AlarmPage(alarms, onAdd = onAddAlarm, onEdit = onEditAlarm, onToggle = onToggleAlarm)
+                1 -> AlarmPage(alarms, onAdd = onAddAlarm, onEdit = onEditAlarm, onToggle = onToggleAlarm, onDelete = onDeleteAlarm)
                 else -> StatusPage(status, statusActions)
             }
         }

@@ -37,15 +37,12 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TimePicker
-import androidx.wear.compose.material3.TimePickerType
 import com.ronald.syncclock.shared.R
 import com.ronald.syncclock.shared.model.ClockTimer
 import com.ronald.syncclock.shared.model.TimerStatus
 import com.ronald.syncclock.shared.timer.TimerFormat
 import com.ronald.syncclock.shared.timer.TimerMath
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import kotlin.math.abs
 
 private val presetsMinutes = listOf(1, 3, 5, 10)
@@ -201,14 +198,4 @@ private fun PresetFace(onStart: (Int) -> Unit, onCustom: () -> Unit) {
             }
         }
     }
-}
-
-/** Hours, minutes and seconds, set with the crown. */
-@Composable
-fun CustomTimerPicker(onDone: (Long) -> Unit) {
-    TimePicker(
-        initialTime = LocalTime.of(0, 5, 0),
-        onTimePicked = { t -> onDone(t.toSecondOfDay() * 1000L) },
-        timePickerType = TimePickerType.HoursMinutesSeconds24H,
-    )
 }

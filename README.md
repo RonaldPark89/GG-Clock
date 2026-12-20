@@ -10,9 +10,9 @@ share the same alarms, timers, and DND state.
 
 ## Design
 
-Design direction for the round watch UI and a matching phone app. These are
-mockups: the watch UI in this branch is partway there, and the phone redesign
-is not built yet. Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
+Design for the round watch UI and the matching phone app. Both apps now follow
+these mockups (small details differ, e.g. the phone's alarm editor also has a
+label field). Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
 rendered with headless Chrome).
 
 - **Same three sections, same order** on both devices: Timer → Alarm → Do Not Disturb.

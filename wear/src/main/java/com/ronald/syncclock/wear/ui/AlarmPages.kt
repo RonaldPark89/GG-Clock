@@ -4,9 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,11 +35,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.SplitSwitchButton
-import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TimePicker
-import androidx.wear.compose.material3.TimePickerType
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import com.ronald.syncclock.shared.R
@@ -45,9 +43,6 @@ import com.ronald.syncclock.shared.alarm.AlarmFormat
 import com.ronald.syncclock.shared.alarm.AlarmTime
 import com.ronald.syncclock.shared.core.Lang
 import com.ronald.syncclock.shared.model.Alarm
-import java.time.LocalTime
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Alarm page: the next alarm large in the middle with a bezel ring showing how
@@ -60,6 +55,7 @@ fun AlarmPage(
     onAdd: () -> Unit,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
+    onDelete: (Alarm) -> Unit,
 ) {
     val now = rememberNow(30_000L)
     val next = alarms
@@ -121,131 +117,78 @@ fun AlarmPage(
                     }
                 }
                 items(alarms, key = { it.id }) { alarm ->
-                    SplitSwitchButton(
-                        checked = alarm.enabled,
-                        onCheckedChange = { onToggle(alarm, it) },
-                        toggleContentDescription = AlarmFormat.time(alarm.hour, alarm.minute),
-                        onContainerClick = { onEdit(alarm) },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        transformation = SurfaceTransformation(spec),
-                        label = {
-                            Text(AlarmFormat.time(alarm.hour, alarm.minute), fontWeight = FontWeight.Bold)
-                        },
-                        secondaryLabel = {
-                            Text(
-                                listOf(AlarmFormat.repeat(alarm.repeatDays), alarm.label).filter { it.isNotBlank() }.joinToString(" · "),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
+                    AlarmRow(
+                        alarm = alarm,
+                        onEdit = { onEdit(alarm) },
+                        onToggle = { onToggle(alarm, it) },
+                        onDelete = { onDelete(alarm) },
+                        modifier = Modifier.transformedHeight(this, spec),
                     )
                 }
-            }
-        }
-    }
-}
-
-/**
- * Edit an alarm on one round screen: time at the top, vibrate/delete, a save
- * button in the middle and the seven weekdays along the bottom arc.
- */
-@Composable
-fun AlarmEditScreen(
-    alarm: Alarm,
-    isNew: Boolean,
-    onChange: (Alarm) -> Unit,
-    onPickTime: () -> Unit,
-    onSave: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val ko = Lang.isKorean()
-    val (period, clock) = splitClock(alarm.hour, alarm.minute, ko)
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val radius = maxWidth / 2
-        TopCurvedLabel(stringResource(if (isNew) R.string.add_alarm else R.string.edit_alarm))
-
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 38.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onPickTime)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(period, fontSize = 12.sp, color = Palette.alarm, modifier = Modifier.padding(end = 3.dp, bottom = 6.dp))
-            Text(clock, fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Palette.alarm)
-        }
-
-        // Vibrate · save · delete across the middle.
-        Row(
-            modifier = Modifier.offset(y = radius * 0.08f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoundButton(
-                onClick = { onChange(alarm.copy(vibrate = !alarm.vibrate)) },
-                size = 32.dp,
-                background = if (alarm.vibrate) Palette.alarmDim else Palette.surface,
-            ) {
-                SymbolIcon(
-                    Symbols.Vibrate,
-                    tint = if (alarm.vibrate) Palette.alarm else Palette.faint,
-                    size = 16.dp,
-                    contentDescription = stringResource(R.string.vibrate),
-                )
-            }
-            RoundButton(onClick = onSave, size = 42.dp, background = Palette.alarm) {
-                SymbolIcon(Symbols.Check, tint = Palette.onAlarm, size = 22.dp, contentDescription = stringResource(R.string.save))
-            }
-            if (isNew) {
-                Box(Modifier.size(32.dp))
-            } else {
-                RoundButton(onClick = onDelete, size = 32.dp, background = Palette.surface) {
-                    SymbolIcon(Symbols.Delete, tint = Palette.muted, size = 16.dp, contentDescription = stringResource(R.string.delete))
+                if (alarms.isNotEmpty()) {
+                    item(key = "hint") {
+                        Text(
+                            stringResource(R.string.hold_to_delete_alarm),
+                            fontSize = 10.sp,
+                            color = Palette.faint,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        )
+                    }
                 }
             }
         }
-
-        // Monday on the left, Sunday on the right, along the lower arc.
-        val dayRadius = radius * 0.78f
-        (1..7).forEach { day ->
-            val angle = Math.toRadians(165.0 - (day - 1) * 25.0)
-            val on = day in alarm.repeatDays
-            val weekend = day >= 6
-            Box(
-                modifier = Modifier
-                    .offset(x = dayRadius * cos(angle).toFloat(), y = dayRadius * sin(angle).toFloat())
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(if (on) Palette.alarm else Color.Transparent)
-                    .border(BorderStroke(1.5.dp, if (on) Palette.alarm else Palette.outline), CircleShape)
-                    .clickable {
-                        onChange(alarm.copy(repeatDays = if (on) alarm.repeatDays - day else alarm.repeatDays + day))
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    AlarmFormat.dayName(day, ko).take(if (ko) 1 else 2),
-                    fontSize = 11.sp,
-                    fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                    color = when {
-                        on -> Palette.onAlarm
-                        weekend -> Palette.warn
-                        else -> Palette.muted
-                    },
-                )
-            }
-        }
     }
 }
 
-/** 24-hour time, set with the crown. */
+/** One alarm: tap to edit, hold to delete, switch on the right. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AlarmTimePicker(hour: Int, minute: Int, onConfirm: (Int, Int) -> Unit) {
-    TimePicker(
-        initialTime = LocalTime.of(hour, minute),
-        onTimePicked = { onConfirm(it.hour, it.minute) },
-        timePickerType = TimePickerType.HoursMinutes24H,
-    )
+private fun AlarmRow(
+    alarm: Alarm,
+    onEdit: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dim = if (alarm.enabled) 1f else 0.6f
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(Palette.surface),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .combinedClickable(onClick = onEdit, onLongClick = onDelete)
+                .padding(start = 18.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        ) {
+            Text(AlarmFormat.time(alarm.hour, alarm.minute), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                color = Color.White.copy(alpha = dim))
+            Text(
+                listOf(AlarmFormat.repeat(alarm.repeatDays), alarm.label).filter { it.isNotBlank() }.joinToString(" · "),
+                fontSize = 11.sp, color = Palette.muted.copy(alpha = dim), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(end = 10.dp)
+                .size(width = 40.dp, height = 24.dp)
+                .clip(CircleShape)
+                .background(if (alarm.enabled) Palette.alarmDim else Color(0xFF2B2B33))
+                .clickable { onToggle(!alarm.enabled) },
+            contentAlignment = if (alarm.enabled) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier
+                    .padding(horizontal = 3.dp)
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(if (alarm.enabled) Palette.alarm else Color(0xFF77777F)),
+            )
+        }
+    }
 }
