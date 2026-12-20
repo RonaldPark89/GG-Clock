@@ -23,5 +23,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SyncClock"
+rootProject.name = "GG-Clock"
 include(":phone", ":wear", ":shared")

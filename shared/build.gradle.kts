@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ronald.syncclock.shared"
+    namespace = "app.ggclock.shared"
     // API 37.2: the latest Compose requires a 37 minor level of at least 1.
     compileSdk {
         version = release(37) {

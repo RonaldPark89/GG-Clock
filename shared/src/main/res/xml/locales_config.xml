@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages SyncClock is translated into. Lets Android 13+ offer a
-     per-app language choice in Settings → Apps → SyncClock → Language. -->
+<!-- Languages GG Clock is translated into. Lets Android 13+ offer a
+     per-app language choice in Settings → Apps → GG Clock → Language. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="ko" />
