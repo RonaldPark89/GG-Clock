@@ -19,14 +19,14 @@
     </queries>
 
     <application
-        android:name=".SyncClockApplication"
+        android:name=".GGClockApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         tools:targetApi="33"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SyncClock">
+        android:theme="@style/Theme.GGClock">
 
         <activity
             android:name=".MainActivity"

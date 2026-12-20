@@ -1,169 +1,170 @@
-# GG Clock
+# GG Clock (개굴)
 
-Shown as **GG Clock** in English and **개굴** in Korean (Galaxy + Google). The code and package still use the name SyncClock.
+**English** | [한국어](README.ko.md) · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89) · [Download](https://github.com/RonaldPark89/GG-Clock/releases/latest)
 
-**English** | [한국어](README.ko.md) · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89)
+A clock app for a **Galaxy phone + Pixel Watch** that keeps alarms, timers, Do Not
+Disturb, and sleep/bedtime mode in sync between the two. Its Korean name, 개굴, is
+the sound a frog makes, and GG stands for Galaxy + Google.
 
-Galaxy phone + Pixel Watch clock app with alarm, timer, Do Not Disturb, and sleep/bedtime mode sync.
+The Pixel Watch syncs alarms and DND only with Pixel phones. GG Clock replaces
+the clock app on your Galaxy phone and comes with a matching watch app, so both
+devices share the same alarms, timers, and modes.
 
-Samsung phones don't get the Pixel-only alarm/DND sync with Pixel Watch. SyncClock
-replaces the phone's clock app and ships a matching Wear OS app, so both devices
-share the same alarms, timers, and DND state.
+## Features
 
-## Design
+- **Alarms on both devices.** Set them on the phone or the watch. Both ring;
+  dismiss or snooze on one and the other stops too. The watch keeps its own
+  copy, so it still rings when the phone is out of range.
+- **Timers on both devices.** Start, pause, add a minute, or delete from either
+  side; both ring when time is up.
+- **Do Not Disturb, both ways.** Turning DND on or off on one device does the same
+  on the other.
+- **Sleep mode ↔ bedtime mode.** Samsung sleep mode on the phone and bedtime mode
+  on the watch follow each other.
+- **One way to set time.** Timers and alarms share a three-column time wheel: tap
+  a column, then turn the crown (watch) or swipe (phone).
+- **Frog alarm sounds.** Six to choose from per alarm, with preview.
+- **Korean and English**, following the device language.
 
-Design for the round watch UI and the matching phone app. Both apps now follow
-these mockups (small details differ, e.g. the phone's alarm editor also has a
-label field). Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
-rendered with headless Chrome).
+## Screens
 
-- **Same three sections, same order** on both devices: Timer → Alarm → Do Not Disturb.
-- **Color means feature**: sage green for timers, mint for alarms, slate for DND and sleep/bedtime.
-- **One way to set time**: timers and alarms share a three-column time wheel.
-  Tap a column, then turn the crown (watch) or swipe (phone).
+Same three sections, in the same order, on both devices: Timer → Alarm → Do Not
+Disturb. Color tells you the feature: sage for timers, mint for alarms, slate for
+DND and sleep/bedtime.
 
-![Watch mockups](docs/design/watch.png)
+![Watch](docs/design/watch.png)
 
-![Phone mockups](docs/design/phone.png)
+![Phone](docs/design/phone.png)
 
 ![One way to set time](docs/design/time-setting.png)
 
-## Modules
+These are design mockups (sources in [`docs/design/src`](docs/design/src)); the
+apps follow them closely.
 
-| Module   | What it is |
-|----------|------------|
-| `phone`  | Galaxy app: alarm list/editor, timers, DND status. Owns the alarm list. |
-| `wear`   | Pixel Watch app: alarm replica, timers, DND status. Vibrates only. |
-| `shared` | Everything both apps run: models, alarm/timer scheduling, ringing service, Data Layer sync, DND sync. |
+## Install
 
-`phone` and `wear` use the same `applicationId` (`com.ronald.syncclock`) and must be
-signed with the same key. The Wearable Data Layer only connects apps that match.
+**Requirements:** a Samsung Galaxy phone (Android 8.0+) and a Wear OS 3+ watch
+(made for the Pixel Watch). Tested on a Galaxy Z Fold8 and a Pixel Watch 5, both
+on Android 17. You need a computer with [adb](https://developer.android.com/tools/adb)
+for a few one-time permissions the watch has no screen for.
 
-## How sync works
-
-| What | Direction | Mechanism |
-|------|-----------|-----------|
-| Alarm edits from the watch | watch → phone | Messages `/syncclock/alarm/upsert`, `/syncclock/alarm/delete`. The phone saves and republishes the list; refused while the phone is unreachable. |
-| Alarm list | phone → watch | DataItem `/syncclock/alarms`. The watch schedules its own copy, so it rings even when the phone is out of range. |
-| Alarm dismiss / snooze | both ways | Messages `/syncclock/alarm/dismiss`, `/syncclock/alarm/snooze`. The other device stops ringing; a snooze is applied on both. |
-| Timers | both ways | DataItem `/syncclock/timers`, newest snapshot wins. Each device schedules its own exact alarm, so both ring. Dismissing removes the timer, which stops the other device. |
-| Do Not Disturb | both ways | Message `/syncclock/dnd/changed`, with echo and stale-message suppression. |
-| Phone sleep mode ↔ watch bedtime mode | both ways | Message `/syncclock/bedtime/changed`. See below. |
-
-### Sleep mode ↔ bedtime mode
-
-Samsung's sleep mode has no public API, so this relies on details verified on
-Modes & Routines 5.1 (One UI, Android 17) and may break with a Samsung update:
-
-- **Reading** (phone): Settings.Global `mode_enabled=1` and `mode_id=100` while sleep mode runs.
-- **Toggling** (phone): launching `com.samsung.android.app.routines/.ui.shortcut.ShortcutLaunchActivity`
-  with `EXTRA_KEY_ROUTINE_UUID=100L` (the home-screen shortcut activity; it toggles).
-  Needs "display over other apps" so it can start from the background.
-- **Watch**: Settings.Global `bedtime_mode` (writing needs `WRITE_SECURE_SETTINGS`).
-
-Both apps target SDK 34 on purpose: from Android 15, an app targeting 35 that calls
-`setInterruptionFilter()` gets its own app-owned DND mode instead of toggling the
-user's DND switch.
-
-Per-app wiring is in `SyncClockCore.init(...)`, called from each `Application`.
-The phone passes `AlarmRepository` (source of truth) and plays sound; the watch passes
-`AlarmReplica` and vibrates only.
-
-## Setup
-
-1. Install [Android Studio](https://developer.android.com/studio) and open this folder.
-   For daily use install the **release** build: Compose runs several times faster than
-   in debug (on the watch, janky frames dropped from 31% to 8%). It is signed with the
-   debug key, so it installs over a debug build without losing data:
+1. Download `GG-Clock-phone-*.apk` and `GG-Clock-watch-*.apk` from the
+   [latest release](https://github.com/RonaldPark89/GG-Clock/releases/latest).
+2. Turn on developer options and wireless debugging on the phone and the watch,
+   and connect both with adb.
+3. Install:
 
    ```sh
-   ./gradlew assembleRelease
-   adb -s <phone-serial> install -r phone/build/outputs/apk/release/phone-release.apk
-   adb -s <watch-serial> install -r wear/build/outputs/apk/release/wear-release.apk
+   adb -s <phone> install -r GG-Clock-phone-*.apk
+   adb -s <watch> install -r GG-Clock-watch-*.apk
    ```
 
-   Or download the built APKs from the [Releases page](https://github.com/RonaldPark89/GG-Clock/releases).
-
-2. On Apple Silicon, make sure your terminal is **not** running under Rosetta.
-3. Enable developer options + wireless debugging on the phone and the watch.
-4. Run `phone` on the Galaxy phone and `wear` on the Pixel Watch.
-5. **Phone**: open SyncClock → tap 알림 접근 허용하기 → allow SyncClock.
-   If the toggle is greyed out: App info → ⋮ → Allow restricted settings, then retry.
-6. **Watch**: Wear OS has no screen for notification access, so grant it once over adb:
+4. **Phone:** open GG Clock, allow notifications, then go to the **DND** tab and
+   tap **Allow** on each row (notification access, display over other apps,
+   battery, lock screen alarms). If notification access is greyed out:
+   App info → ⋮ → Allow restricted settings, then try again.
+5. **Watch:** open GG Clock once and allow notifications. Then grant DND access,
+   bedtime control, and battery exemption:
 
    ```sh
-   adb -s <watch-serial> shell cmd notification allow_listener \
-     com.ronald.syncclock/com.ronald.syncclock.shared.dnd.DndListenerService
+   adb -s <watch> shell cmd notification allow_listener app.ggclock/app.ggclock.shared.dnd.DndListenerService
+   adb -s <watch> shell pm grant app.ggclock android.permission.WRITE_SECURE_SETTINGS
+   adb -s <watch> shell dumpsys deviceidle whitelist +app.ggclock
    ```
 
-   Also allow notifications on the watch when the app asks (needed for the ringing screen).
+To update, install the new APKs the same way; your alarms and permissions stay.
 
-   Then let the watch switch bedtime mode:
+### Why these permissions
 
-   ```sh
-   adb -s <watch-serial> shell pm grant com.ronald.syncclock android.permission.WRITE_SECURE_SETTINGS
-   ```
+| Permission | Why |
+|---|---|
+| Notification access (both) | To notice DND changes and switch DND on the other device |
+| Display over other apps (phone) | To start Samsung sleep mode when the watch enters bedtime mode |
+| `WRITE_SECURE_SETTINGS` (watch) | To switch the watch's bedtime mode |
+| Battery exemption (both) | So Samsung doesn't put the app to sleep and stop alarms and sync |
+| Lock screen alarms (phone) | To show a ringing alarm full screen over the lock screen |
 
-7. **Phone**: allow "display over other apps" (button in the app, or
-   `adb -s <phone-serial> shell appops set com.ronald.syncclock SYSTEM_ALERT_WINDOW allow`).
-
-   Notification listener access includes DND access. If DND still isn't applied,
-   also run `adb -s <watch-serial> shell cmd notification allow_dnd com.ronald.syncclock`.
-
-### Language
-
-The UI is in Korean when the device language is Korean and in English otherwise.
-Strings live in `shared/src/main/res/values` (English) and `values-ko` (Korean);
-time, repeat-day, and duration text comes from `AlarmFormat` / `TimerFormat`.
-On Android 13+ you can also pick SyncClock's language on its own:
-Settings → Apps → SyncClock → Language.
-
-### Keeping it alive
-
-SyncClock never needs to stay running: AlarmManager wakes it for alarms and
-timers, Play services wakes it for Data Layer messages, and the system keeps the
-notification listener bound. What can break this is battery optimization:
-Samsung may put an app that isn't opened for a while to sleep. Exempt it on both
-devices (the phone app also has a button for this):
-
-```sh
-adb -s <serial> shell dumpsys deviceidle whitelist +com.ronald.syncclock
-```
-
-### Unit tests
-
-```sh
-./gradlew :shared:testDebugUnitTest
-```
-
-### Checking DND sync
-
-```sh
-adb -s <serial> logcat -s SyncClock/Dnd
-```
-
-Toggle DND on either device; the other should follow within a second or two.
+GG Clock never needs to stay running: the system wakes it for alarms and timers,
+and Play services wakes it for messages from the other device. Only battery
+optimization can get in the way, hence the exemption. Force-stopping the app
+stops alarms until you open it again.
 
 ## Alarm sounds
 
-Each alarm can ring with the device's alarm sound or one of six frog sounds
-(set in the phone app's alarm editor; new alarms start with *Croaking frog*).
-The frog sounds are edited Pixabay recordings under the Pixabay Content
+Each alarm rings with the device's alarm sound or one of six frog sounds (pick
+it in the phone's alarm editor; new alarms start with *Croaking frog*). The watch
+vibrates. The frog sounds are edited Pixabay recordings under the Pixabay Content
 License, not this project's license; see [tools/sounds/CREDITS.md](tools/sounds/CREDITS.md).
+
+## Language
+
+The app is in Korean when the device language is Korean and in English
+otherwise. On Android 13+ you can also choose it for GG Clock alone:
+Settings → Apps → GG Clock → Language.
+
+## Building from source
+
+Open the project in [Android Studio](https://developer.android.com/studio), or
+build from the command line:
+
+```sh
+./gradlew assembleRelease            # phone/build/outputs/apk/release, wear/build/outputs/apk/release
+./gradlew :shared:testDebugUnitTest  # unit tests
+```
+
+- Install the **release** build for daily use: Compose runs several times faster
+  than in debug (on the watch, janky frames dropped from 31% to 8%).
+- Both apps are signed with the debug key so they pair over the Wearable Data
+  Layer, which only connects apps with the same `applicationId` and signature.
+- On Apple Silicon, make sure your terminal isn't running under Rosetta.
+- Watch sync in action: `adb logcat -s GGClock/Dnd GGClock/Sync GGClock/Bedtime`.
+
+Built with AGP 9.5, Kotlin 2.5, Jetpack Compose, and Wear Compose Material 3.
+
+## How it works
+
+| Module | What it is |
+|---|---|
+| `phone` | Galaxy app. Owns the alarm list. Plays sound. |
+| `wear` | Pixel Watch app. Keeps a copy of the alarms. Vibrates. |
+| `shared` | What both run: models, scheduling, the ringing service, Data Layer sync, DND and bedtime sync, strings. |
+
+Each app wires the shared engine in `GGClockCore.init(...)` from its `Application`.
+
+| What | Direction | How |
+|---|---|---|
+| Alarm list | phone → watch | DataItem `/ggclock/alarms`; the watch schedules its own copy |
+| Alarm edits from the watch | watch → phone | Messages `/ggclock/alarm/upsert`, `/ggclock/alarm/delete`; refused while the phone is unreachable |
+| Alarm dismiss / snooze | both ways | Messages `/ggclock/alarm/dismiss`, `/ggclock/alarm/snooze` |
+| Timers | both ways | DataItem `/ggclock/timers`, newest snapshot wins; each device schedules its own alarm |
+| Do Not Disturb | both ways | Message `/ggclock/dnd/changed`, with echo and stale-message suppression |
+| Sleep ↔ bedtime mode | both ways | Message `/ggclock/bedtime/changed` |
+
+**Sleep mode ↔ bedtime mode.** Samsung's sleep mode has no public API, so this
+relies on details verified on Modes & Routines 5.1 (One UI, Android 17) and may
+break with a Samsung update. The phone reads the running mode from Settings.Global
+`mode_enabled` / `mode_id` (sleep mode is `100`) and toggles it by launching the
+Routines app's home-screen shortcut activity with `EXTRA_KEY_ROUTINE_UUID=100`.
+The watch reads and writes Settings.Global `bedtime_mode`.
+
+**Why targetSdk 34.** From Android 15, an app targeting 35+ that calls
+`setInterruptionFilter()` gets its own app-owned DND mode instead of switching
+the user's DND, so the watch would filter notifications while its DND tile stayed
+off. Staying on 34 keeps DND sync switching the real toggle. (Google Play would
+require a newer targetSdk, which is one reason GG Clock is distributed here.)
 
 ## Support
 
-GG Clock is free and open source. If it's useful to you, you can support its
-development on [GitHub Sponsors](https://github.com/sponsors/RonaldPark89).
-The phone app links there too (DND tab → Support GG Clock).
+GG Clock is free. If it's useful to you, you can support its development on
+[GitHub Sponsors](https://github.com/sponsors/RonaldPark89). The phone app links
+there too (DND tab → Support GG Clock).
 
-## Roadmap
+## Status
 
-- [x] Project scaffold
-- [x] Alarms on phone (list, edit, repeat, snooze) + exact scheduling — ring on device
-- [x] Alarm replication to watch; dismiss/snooze sync — rings on both; dismiss/snooze sync lightly tested
-- [x] Timers with two-way sync — ring on device
-- [x] DND two-way sync — tested on Galaxy (Android 17) + Pixel Watch 5
-- [x] Phone sleep mode ↔ watch bedtime mode — tested on device
-- [x] Alarm add/edit/toggle/delete from the watch — lightly tested
-- [x] Korean / English UI following the device language
+- [x] Alarms and timers on both devices, ringing together
+- [x] Dismiss / snooze sync (lightly tested)
+- [x] Alarm editing on the watch (lightly tested)
+- [x] DND sync, sleep ↔ bedtime mode sync
+- [x] Round watch UI and matching phone design
+- [x] Frog alarm sounds
+- [x] Korean / English

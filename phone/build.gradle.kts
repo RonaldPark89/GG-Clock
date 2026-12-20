@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ronald.syncclock.phone"
+    namespace = "app.ggclock.phone"
     // API 37.2: the latest Compose requires a 37 minor level of at least 1.
     compileSdk {
         version = release(37) {
@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         // Must match the wear app so the Data Layer pairs them.
-        applicationId = "com.ronald.syncclock"
+        applicationId = "app.ggclock"
         minSdk = 26
         // 34, not 35+: from Android 15, apps targeting 35 that call setInterruptionFilter()
         // get a separate app-owned DND mode instead of toggling the user's DND switch.

@@ -6,7 +6,7 @@
     <!-- DND sync -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Watch only: lets it switch bedtime mode. Granted once with
-         adb shell pm grant com.ronald.syncclock android.permission.WRITE_SECURE_SETTINGS -->
+         adb shell pm grant app.ggclock android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
@@ -28,9 +28,9 @@
         <!-- Kept bound by the system once notification access is granted;
              reports local DND changes. Listener access also grants DND access. -->
         <service
-            android:name="com.ronald.syncclock.shared.dnd.DndListenerService"
+            android:name="app.ggclock.shared.dnd.DndListenerService"
             android:exported="true"
-            android:label="SyncClock DND sync"
+            android:label="GG Clock DND sync"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -39,31 +39,31 @@
 
         <!-- Receives messages and replicated state from the other device. -->
         <service
-            android:name="com.ronald.syncclock.shared.sync.SyncListenerService"
+            android:name="app.ggclock.shared.sync.SyncListenerService"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/syncclock"
+                    android:pathPrefix="/ggclock"
                     android:scheme="wear" />
             </intent-filter>
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data
                     android:host="*"
-                    android:pathPrefix="/syncclock"
+                    android:pathPrefix="/ggclock"
                     android:scheme="wear" />
             </intent-filter>
         </service>
 
         <service
-            android:name="com.ronald.syncclock.shared.ring.RingService"
+            android:name="app.ggclock.shared.ring.RingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <receiver
-            android:name="com.ronald.syncclock.shared.core.SyncClockReceiver"
+            android:name="app.ggclock.shared.core.GGClockReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
