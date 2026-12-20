@@ -1,9 +1,9 @@
-/* SyncClock design mockups. Colors match wear/.../ui/Round.kt (Palette). */
+/* GG Clock design mockups. Colors match wear/.../ui/Round.kt (Palette). */
 :root {
-  --timer: #FFB86B; --timerDim: #3A2A18; --onTimer: #241503;
-  --alarm: #8AB4F8; --alarmDim: #1C2A44; --onAlarm: #0B1A33;
-  --mode: #C3A6FF; --modeDim: #2A2140; --onMode: #1D0F3A;
-  --surface: #1C1C22; --outline: #3A3A44; --muted: #BDBDC6; --faint: #8A8A95; --warn: #FF9E8A;
+  --timer: #5FBF92; --timerDim: #16352A; --onTimer: #0B1A12;
+  --alarm: #9EE6C4; --alarmDim: #163A30; --onAlarm: #0B1A12;
+  --mode: #C3CEC8; --modeDim: #2A3330; --onMode: #15201B;
+  --surface: #18201D; --outline: #33403A; --muted: #BDC7C2; --faint: #8A9690; --warn: #F2B8A6;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #F3F3F6; color: #1B1B20;
@@ -23,18 +23,18 @@ body { margin: 0; background: #F3F3F6; color: #1B1B20;
 
 /* Watch: 300px round screen */
 .w { position: relative; width: 300px; height: 300px; border-radius: 50%; background: #000; overflow: hidden; color: #fff;
-  box-shadow: 0 0 0 9px #26262B, 0 0 0 11px #0d0d0f, 0 14px 34px rgba(0,0,0,.30); }
+  box-shadow: 0 0 0 9px #26292A, 0 0 0 11px #0d0d0f, 0 14px 34px rgba(0,0,0,.30); }
 .w .clock { position: absolute; top: 9px; width: 100%; text-align: center; font-size: 15px; font-weight: 600; letter-spacing: .3px; }
 .edge { position: absolute; left: 50%; transform: translateX(-50%); bottom: -6px; width: 158px; height: 60px;
   border-radius: 30px 30px 10px 10px; padding-top: 13px; text-align: center; font-weight: 700; font-size: 15px; }
 
 /* Phone: 360 x 740 */
-.p { position: relative; width: 360px; height: 740px; border-radius: 46px; background: #0E0E12; overflow: hidden; color: #fff;
-  box-shadow: 0 0 0 8px #1f1f23, 0 0 0 10px #0b0b0d, 0 18px 44px rgba(0,0,0,.30); }
+.p { position: relative; width: 360px; height: 740px; border-radius: 46px; background: #0A0F0D; overflow: hidden; color: #fff;
+  box-shadow: 0 0 0 8px #1F2422, 0 0 0 10px #0b0b0d, 0 18px 44px rgba(0,0,0,.30); }
 .p .status { position: absolute; top: 14px; left: 28px; right: 26px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
 .p .title { position: absolute; top: 52px; left: 24px; font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
 .p .topbar { position: absolute; top: 50px; left: 18px; right: 18px; display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; }
-.nav { position: absolute; bottom: 0; left: 0; right: 0; height: 78px; background: #15151A; display: flex; justify-content: space-around; padding-top: 10px; }
+.nav { position: absolute; bottom: 0; left: 0; right: 0; height: 78px; background: #111815; display: flex; justify-content: space-around; padding-top: 10px; }
 .nav .it { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--faint); width: 90px; }
 .nav .pill { width: 60px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
 .card { position: absolute; left: 16px; right: 16px; height: 74px; border-radius: 37px; background: var(--surface);
