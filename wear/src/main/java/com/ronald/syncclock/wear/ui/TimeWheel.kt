@@ -127,7 +127,7 @@ private fun WheelColumn(
             }
             .clickable(onClick = onTap),
     ) {
-        Text(two(WheelMath.step(slot.value, -1, slot.range)), fontSize = 12.sp, color = Color(0xFF55555F))
+        Text(two(WheelMath.step(slot.value, -1, slot.range)), fontSize = 12.sp, color = Color(0xFF6E7A74))
         Box(
             modifier = Modifier
                 .size(width = 50.dp, height = 42.dp)
@@ -138,7 +138,7 @@ private fun WheelColumn(
         ) {
             Text(two(slot.value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = if (selected) accent else Color.White)
         }
-        Text(two(WheelMath.step(slot.value, 1, slot.range)), fontSize = 12.sp, color = Color(0xFF55555F))
+        Text(two(WheelMath.step(slot.value, 1, slot.range)), fontSize = 12.sp, color = Color(0xFF6E7A74))
         Text(slot.label, fontSize = 10.sp, color = Palette.faint)
     }
 }
@@ -148,7 +148,7 @@ private fun QuickChip(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(13.dp))
-            .background(Color(0xFF1A140C))
+            .background(Color(0xFF0E1A15))
             .border(BorderStroke(1.5.dp, Palette.timerDim), RoundedCornerShape(13.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 4.dp),

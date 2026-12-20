@@ -52,7 +52,7 @@
     <string name="sleep_mode_status">수면 모드: %s</string>
     <string name="bedtime_status">취침 모드: %s</string>
     <string name="dnd_sleep_sync_title">방해금지 · 수면 모드 동기화</string>
-    <string name="notification_access_needed">알림 접근 권한이 필요합니다. 설정에서 SyncClock을 허용해 주세요. 회색으로 막혀 있으면: 앱 정보 → ⋮ → \'제한된 설정 허용\' 후 다시 시도.</string>
+    <string name="notification_access_needed">알림 접근 권한이 필요합니다. 설정에서 개굴을 허용해 주세요. 회색으로 막혀 있으면: 앱 정보 → ⋮ → \'제한된 설정 허용\' 후 다시 시도.</string>
     <string name="allow_notification_access">알림 접근 허용하기</string>
     <string name="sync_on_summary">✅ 방해금지는 양쪽이 함께, 폰 수면 모드는 워치 취침 모드와 함께 바뀝니다.</string>
     <string name="overlay_needed">워치에서 취침 모드를 켤 때 폰 수면 모드도 켜려면 \'다른 앱 위에 표시\' 권한이 필요합니다.</string>

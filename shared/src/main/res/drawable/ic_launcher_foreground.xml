@@ -1,4 +1,5 @@
-<!-- SyncClock mark: a phone and a round watch overlapping, with clock hands on the watch. -->
+<!-- 개굴 / GG Clock mark: a frog whose face is a half-and-half clock dial.
+     Left half mint, right half sage (Galaxy + Google), hands at 10:10. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -6,27 +7,26 @@
     android:viewportHeight="108">
     <group
         android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="0.9"
-        android:scaleY="0.9">
-        <!-- Phone: rounded rectangle -->
+        android:pivotY="56"
+        android:scaleX="0.85"
+        android:scaleY="0.85">
+        <!-- Eye bumps -->
+        <path android:fillColor="#FF9EE6C4" android:pathData="M38,20.5a10.5,10.5 0 1,1 0,21a10.5,10.5 0 1,1 0,-21z" />
+        <path android:fillColor="#FF5FBF92" android:pathData="M70,20.5a10.5,10.5 0 1,1 0,21a10.5,10.5 0 1,1 0,-21z" />
+        <!-- Dial: left half mint, right half sage -->
+        <path android:fillColor="#FF9EE6C4" android:pathData="M54,29A31,31 0 0,0 54,91Z" />
+        <path android:fillColor="#FF5FBF92" android:pathData="M54,29A31,31 0 0,1 54,91Z" />
+        <!-- Eyes: white with black pupils and a small highlight -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M38,23.5a7,7 0 1,1 0,14a7,7 0 1,1 0,-14zM70,23.5a7,7 0 1,1 0,14a7,7 0 1,1 0,-14z" />
+        <path android:fillColor="#FF0B0F0D" android:pathData="M39,27.4a3.8,3.8 0 1,1 0,7.6a3.8,3.8 0 1,1 0,-7.6zM71,27.4a3.8,3.8 0 1,1 0,7.6a3.8,3.8 0 1,1 0,-7.6z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M40.2,28.2a1.2,1.2 0 1,1 0,2.4a1.2,1.2 0 1,1 0,-2.4zM72.2,28.2a1.2,1.2 0 1,1 0,2.4a1.2,1.2 0 1,1 0,-2.4z" />
+        <!-- Hands at 10:10, in the background colour -->
         <path
-            android:strokeColor="#FF8AB4F8"
+            android:strokeColor="#FF0F1F17"
             android:strokeWidth="6"
-            android:pathData="M32,25h20a10,10 0 0,1 10,10v38a10,10 0 0,1 -10,10h-20a10,10 0 0,1 -10,-10v-38a10,10 0 0,1 10,-10z" />
-        <!-- Watch: circle -->
-        <path
-            android:strokeColor="#FFFFB86B"
-            android:strokeWidth="6"
-            android:pathData="M66,33a23,23 0 1,1 0,46a23,23 0 1,1 0,-46z" />
-        <!-- Clock hands on the watch -->
-        <path
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="4.5"
             android:strokeLineCap="round"
-            android:pathData="M66,56V42M66,56L75,62" />
-        <path
-            android:fillColor="#FFC3A6FF"
-            android:pathData="M66,52.5a3.5,3.5 0 1,1 0,7a3.5,3.5 0 1,1 0,-7z" />
+            android:pathData="M54,60L42,53M54,60L71,50" />
+        <!-- Centre -->
+        <path android:fillColor="#FFF3EBD3" android:pathData="M54,55a5,5 0 1,1 0,10a5,5 0 1,1 0,-10z" />
     </group>
 </vector>

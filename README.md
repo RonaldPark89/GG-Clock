@@ -1,4 +1,6 @@
-# SyncClock
+# GG Clock
+
+Shown as **GG Clock** in English and **개굴** in Korean (Galaxy + Google). The code and package still use the name SyncClock.
 
 **English** | [한국어](README.ko.md)
 

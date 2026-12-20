@@ -189,7 +189,7 @@ fun SetAlarmScreen(initial: Alarm, isNew: Boolean, onSave: (Alarm) -> Unit, onDe
                     onCheckedChange = { alarm = alarm.copy(vibrate = it) },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Palette.alarm, checkedTrackColor = Palette.alarmDim, checkedBorderColor = Color.Transparent,
-                        uncheckedThumbColor = Color(0xFF77777F), uncheckedTrackColor = Color(0xFF2B2B33),
+                        uncheckedThumbColor = Color(0xFF6A7570), uncheckedTrackColor = Color(0xFF2C3632),
                         uncheckedBorderColor = Color.Transparent,
                     ),
                 )

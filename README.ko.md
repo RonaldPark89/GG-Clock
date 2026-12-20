@@ -1,4 +1,6 @@
-# SyncClock
+# 개굴 (GG Clock)
+
+한국어로는 **개굴**, 영어로는 **GG Clock**으로 표시됩니다 (Galaxy + Google). 코드와 패키지 이름은 그대로 SyncClock입니다.
 
 [English](README.md) | **한국어**
 

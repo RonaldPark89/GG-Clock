@@ -102,7 +102,7 @@ fun QuickChip(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1A140C))
+            .background(Color(0xFF0E1A15))
             .border(BorderStroke(1.5.dp, Palette.timerDim), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),

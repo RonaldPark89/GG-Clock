@@ -111,16 +111,16 @@ fun DndTab(status: PhoneStatus, actions: DndActions, contentPadding: PaddingValu
         ) {
             StatusRow(stringResource(R.string.row_notification_access), status.listenerEnabled,
                 stringResource(R.string.status_allowed), actions.openNotificationAccess)
-            HorizontalDivider(color = Color(0xFF2A2A31))
+            HorizontalDivider(color = Color(0xFF1E2723))
             StatusRow(stringResource(R.string.row_overlay), status.canControlSleepMode,
                 stringResource(R.string.status_allowed), actions.openOverlaySettings)
-            HorizontalDivider(color = Color(0xFF2A2A31))
+            HorizontalDivider(color = Color(0xFF1E2723))
             StatusRow(stringResource(R.string.row_battery), status.batteryUnrestricted,
                 stringResource(R.string.status_unrestricted), actions.requestBatteryExemption)
-            HorizontalDivider(color = Color(0xFF2A2A31))
+            HorizontalDivider(color = Color(0xFF1E2723))
             StatusRow(stringResource(R.string.row_fullscreen), status.fullScreenAllowed,
                 stringResource(R.string.status_allowed), actions.openFullScreenSettings)
-            HorizontalDivider(color = Color(0xFF2A2A31))
+            HorizontalDivider(color = Color(0xFF1E2723))
             StatusRow(
                 stringResource(R.string.row_watch), status.watchConnected != false,
                 stringResource(if (status.watchConnected == null) R.string.dnd_unknown else R.string.status_connected),
@@ -160,7 +160,7 @@ private fun ModeToggle(
         outlined = !on,
         modifier = Modifier.alpha(if (enabled) 1f else 0.5f),
     ) {
-        val fg = if (on) Palette.onMode else Color(0xFFD0D0D8)
+        val fg = if (on) Palette.onMode else Color(0xFFD6DDD9)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 10.dp)) {
             SymbolIcon(icon, tint = fg, size = 34.dp)
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, modifier = Modifier.padding(top = 4.dp))

@@ -86,7 +86,7 @@ private fun ModeToggle(
         background = if (on) Palette.mode else Palette.surface,
         modifier = if (on) Modifier else Modifier.border(BorderStroke(2.dp, Palette.outline), CircleShape),
     ) {
-        val fg = if (on) Palette.onMode else Color(0xFFD0D0D8)
+        val fg = if (on) Palette.onMode else Color(0xFFD6DDD9)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SymbolIcon(icon, tint = fg, size = 24.dp)
             Text(title, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = fg, maxLines = 1)

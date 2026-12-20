@@ -52,7 +52,7 @@
     <string name="sleep_mode_status">Sleep mode: %s</string>
     <string name="bedtime_status">Bedtime mode: %s</string>
     <string name="dnd_sleep_sync_title">Do Not Disturb · sleep mode sync</string>
-    <string name="notification_access_needed">SyncClock needs notification access. Allow it in Settings. If the switch is greyed out: App info → ⋮ → Allow restricted settings, then try again.</string>
+    <string name="notification_access_needed">GG Clock needs notification access. Allow it in Settings. If the switch is greyed out: App info → ⋮ → Allow restricted settings, then try again.</string>
     <string name="allow_notification_access">Allow notification access</string>
     <string name="sync_on_summary">✅ Do Not Disturb follows on both devices, and phone sleep mode follows watch bedtime mode.</string>
     <string name="overlay_needed">To turn on phone sleep mode when the watch enters bedtime mode, allow \"display over other apps\".</string>

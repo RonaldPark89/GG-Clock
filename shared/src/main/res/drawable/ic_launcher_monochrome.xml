@@ -1,4 +1,4 @@
-<!-- Single-colour version of the mark for themed icons. -->
+<!-- Single-colour version of the frog dial for themed icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -6,24 +6,25 @@
     android:viewportHeight="108">
     <group
         android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="0.9"
-        android:scaleY="0.9">
-        <!-- Phone: rounded rectangle -->
+        android:pivotY="56"
+        android:scaleX="0.85"
+        android:scaleY="0.85">
+        <!-- Eye rings with pupils -->
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5"
+            android:pathData="M38,23a8,8 0 1,1 0,16a8,8 0 1,1 0,-16zM70,23a8,8 0 1,1 0,16a8,8 0 1,1 0,-16z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M39,27.2a4,4 0 1,1 0,8a4,4 0 1,1 0,-8zM71,27.2a4,4 0 1,1 0,8a4,4 0 1,1 0,-8z" />
+        <!-- Dial ring -->
         <path
             android:strokeColor="#FFFFFFFF"
             android:strokeWidth="6"
-            android:pathData="M32,25h20a10,10 0 0,1 10,10v38a10,10 0 0,1 -10,10h-20a10,10 0 0,1 -10,-10v-38a10,10 0 0,1 10,-10z" />
-        <!-- Watch: circle -->
+            android:pathData="M54,32a28,28 0 1,1 0,56a28,28 0 1,1 0,-56z" />
+        <!-- Hands at 10:10 -->
         <path
             android:strokeColor="#FFFFFFFF"
             android:strokeWidth="6"
-            android:pathData="M66,33a23,23 0 1,1 0,46a23,23 0 1,1 0,-46z" />
-        <!-- Clock hands on the watch -->
-        <path
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="4.5"
             android:strokeLineCap="round"
-            android:pathData="M66,56V42M66,56L75,62" />
+            android:pathData="M54,60L42,53M54,60L71,50" />
     </group>
 </vector>

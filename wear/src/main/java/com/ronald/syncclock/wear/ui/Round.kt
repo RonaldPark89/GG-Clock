@@ -35,19 +35,19 @@ import kotlinx.coroutines.delay
 
 /** Accent colours: one per feature, so each page is recognisable at a glance. */
 object Palette {
-    val timer = Color(0xFFFFB86B)
-    val timerDim = Color(0xFF3A2A18)
-    val onTimer = Color(0xFF241503)
-    val alarm = Color(0xFF8AB4F8)
-    val alarmDim = Color(0xFF1C2A44)
-    val onAlarm = Color(0xFF0B1A33)
-    val mode = Color(0xFFC3A6FF)
-    val onMode = Color(0xFF1D0F3A)
-    val surface = Color(0xFF1C1C22)
-    val outline = Color(0xFF3A3A44)
-    val muted = Color(0xFFBDBDC6)
-    val faint = Color(0xFF8A8A95)
-    val warn = Color(0xFFFF9E8A)
+    val timer = Color(0xFF5FBF92)
+    val timerDim = Color(0xFF16352A)
+    val onTimer = Color(0xFF0B1A12)
+    val alarm = Color(0xFF9EE6C4)
+    val alarmDim = Color(0xFF163A30)
+    val onAlarm = Color(0xFF0B1A12)
+    val mode = Color(0xFFC3CEC8)
+    val onMode = Color(0xFF15201B)
+    val surface = Color(0xFF18201D)
+    val outline = Color(0xFF33403A)
+    val muted = Color(0xFFBDC7C2)
+    val faint = Color(0xFF8A9690)
+    val warn = Color(0xFFF2B8A6)
 }
 
 /** Text that follows the top of the round screen, just inside the system clock. */
@@ -178,7 +178,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
                 Modifier
                     .size(if (i == current) 6.dp else 5.dp)
                     .clip(CircleShape)
-                    .background(if (i == current) Color.White else Color(0xFF55555E)),
+                    .background(if (i == current) Color.White else Color(0xFF55605A)),
             )
         }
     }

@@ -178,7 +178,7 @@ private fun AlarmRow(
                 .padding(end = 10.dp)
                 .size(width = 40.dp, height = 24.dp)
                 .clip(CircleShape)
-                .background(if (alarm.enabled) Palette.alarmDim else Color(0xFF2B2B33))
+                .background(if (alarm.enabled) Palette.alarmDim else Color(0xFF2C3632))
                 .clickable { onToggle(!alarm.enabled) },
             contentAlignment = if (alarm.enabled) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
@@ -187,7 +187,7 @@ private fun AlarmRow(
                     .padding(horizontal = 3.dp)
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(if (alarm.enabled) Palette.alarm else Color(0xFF77777F)),
+                    .background(if (alarm.enabled) Palette.alarm else Color(0xFF6A7570)),
             )
         }
     }
