@@ -80,7 +80,7 @@
    adb -s <워치-시리얼> install -r wear/build/outputs/apk/release/wear-release.apk
    ```
 
-   [릴리스 페이지](https://github.com/RonaldPark89/SyncClock/releases)에서 빌드된 APK를 받아 설치해도 됩니다.
+   [릴리스 페이지](https://github.com/RonaldPark89/GG-Clock/releases)에서 빌드된 APK를 받아 설치해도 됩니다.
 
 2. Apple Silicon Mac에서는 터미널이 Rosetta로 실행되고 있지 **않은지** 확인하세요.
 3. 폰과 워치에서 개발자 옵션과 무선 디버깅을 켭니다.

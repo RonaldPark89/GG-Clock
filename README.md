@@ -82,6 +82,8 @@ The phone passes `AlarmRepository` (source of truth) and plays sound; the watch 
    adb -s <watch-serial> install -r wear/build/outputs/apk/release/wear-release.apk
    ```
 
+   Or download the built APKs from the [Releases page](https://github.com/RonaldPark89/GG-Clock/releases).
+
 2. On Apple Silicon, make sure your terminal is **not** running under Rosetta.
 3. Enable developer options + wireless debugging on the phone and the watch.
 4. Run `phone` on the Galaxy phone and `wear` on the Pixel Watch.
