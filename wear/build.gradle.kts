@@ -6,7 +6,12 @@ plugins {
 
 android {
     namespace = "com.ronald.syncclock.wear"
-    compileSdk = 36
+    // API 37.2: the latest Compose requires a 37 minor level of at least 1.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         // Must match the phone app so the Data Layer pairs them.
