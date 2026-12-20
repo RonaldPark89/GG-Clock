@@ -20,8 +20,8 @@ android {
         // 34, not 35+: from Android 15, apps targeting 35 that call setInterruptionFilter()
         // get a separate app-owned DND mode instead of toggling the user's DND switch.
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
     buildTypes {
         release {
