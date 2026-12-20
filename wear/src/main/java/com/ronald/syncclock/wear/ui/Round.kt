@@ -28,8 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.CurvedDirection
 import androidx.wear.compose.foundation.CurvedLayout
-import androidx.wear.compose.foundation.CurvedTextStyle
-import androidx.wear.compose.foundation.curvedText
+import androidx.wear.compose.material3.curvedText
 import androidx.wear.compose.material3.Icon
 import kotlinx.coroutines.delay
 
@@ -54,7 +53,7 @@ object Palette {
 @Composable
 fun TopCurvedLabel(text: String, color: Color = Palette.muted, inset: Dp = 22.dp) {
     CurvedLayout(modifier = Modifier.fillMaxSize().padding(inset), anchor = 270f) {
-        curvedText(text, style = CurvedTextStyle(fontSize = 13.sp, color = color))
+        curvedText(text, color = color, fontSize = 13.sp)
     }
 }
 
@@ -66,7 +65,7 @@ fun BottomCurvedLabel(text: String, color: Color = Palette.muted, inset: Dp = 6.
         anchor = 90f,
         angularDirection = CurvedDirection.Angular.CounterClockwise,
     ) {
-        curvedText(text, style = CurvedTextStyle(fontSize = 13.sp, color = color))
+        curvedText(text, color = color, fontSize = 13.sp)
     }
 }
 

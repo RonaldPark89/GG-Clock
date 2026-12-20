@@ -203,12 +203,12 @@ private fun PresetFace(onStart: (Int) -> Unit, onCustom: () -> Unit) {
     }
 }
 
-/** Minutes and seconds, set with the crown. */
+/** Hours, minutes and seconds, set with the crown. */
 @Composable
 fun CustomTimerPicker(onDone: (Long) -> Unit) {
     TimePicker(
         initialTime = LocalTime.of(0, 5, 0),
-        onTimePicked = { t -> onDone((t.minute * 60L + t.second) * 1000L) },
-        timePickerType = TimePickerType.MinutesSeconds,
+        onTimePicked = { t -> onDone(t.toSecondOfDay() * 1000L) },
+        timePickerType = TimePickerType.HoursMinutesSeconds24H,
     )
 }
