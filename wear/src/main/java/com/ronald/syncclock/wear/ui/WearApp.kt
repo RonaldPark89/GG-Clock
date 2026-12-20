@@ -1,5 +1,10 @@
 package com.ronald.syncclock.wear.ui
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -164,6 +169,23 @@ private fun HomePager(
                 else -> StatusPage(status, statusActions)
             }
         }
-        PageDots(count = 3, current = pagerState.currentPage, modifier = Modifier.align(Alignment.BottomCenter))
+        // Show the dots while paging and briefly after, like Wear's own pagers:
+        // at the bottom edge they'd otherwise sit on the alarm page's edge button.
+        var dotsVisible by remember { mutableStateOf(true) }
+        LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
+            dotsVisible = true
+            if (!pagerState.isScrollInProgress) {
+                delay(2_000)
+                dotsVisible = false
+            }
+        }
+        AnimatedVisibility(
+            visible = dotsVisible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            PageDots(count = 3, current = pagerState.currentPage)
+        }
     }
 }

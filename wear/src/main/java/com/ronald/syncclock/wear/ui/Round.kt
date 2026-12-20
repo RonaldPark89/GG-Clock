@@ -167,7 +167,8 @@ object Symbols {
 @Composable
 fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Row(
-        modifier = modifier.padding(bottom = 60.dp),
+        // Near the bottom edge: the round screen is still wide enough there for the dots.
+        modifier = modifier.padding(bottom = 12.dp),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
