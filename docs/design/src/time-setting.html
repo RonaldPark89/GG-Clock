@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="mockups.css">
+<style>body{width:1720px;height:1130px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}
+.rule{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rule b{display:block;font-size:15px;margin-bottom:4px}.rule span{font-size:13.5px;color:#5D5D68;line-height:1.4}
+.n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1B1B20;color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:8px}
+</style></head><body>
+<div class="sheet"><h1>One way to set time</h1>
+<div class="sub">Timers and alarms use the same time wheel, on the watch and on the phone.</div>
+<div class="grid" id="g" style="align-items:center"></div>
+<div class="rules">
+ <div class="rule"><b><span class="n">1</span>Title</b><span>Set timer or Set alarm, in the same place.</span></div>
+ <div class="rule"><b><span class="n">2</span>Time wheel</b><span>Three columns. Tap one to select it, then turn the crown (watch) or swipe (phone). The third column is seconds for timers and AM/PM for alarms.</span></div>
+ <div class="rule"><b><span class="n">3</span>Helper row</b><span>Quick add (+1 / +5 / +10 min) for timers; repeat days for alarms.</span></div>
+ <div class="rule"><b><span class="n">4</span>One main button</b><span>Start or Save, at the bottom, in the feature's color.</span></div>
+</div></div>
+<script src="mockups.js"></script>
+<script>render('#g', [
+  [watch.setTimer(), 'Watch · Set timer', 'Crown changes the selected column.'],
+  [watch.setAlarm(), 'Watch · Set alarm', 'Same layout, blue.'],
+  [phone.setTimer(), 'Phone · Set timer', 'Swipe a column up or down.'],
+  [phone.setAlarm(), 'Phone · Set alarm', 'Same layout, blue.'],
+], 4);</script></body></html>

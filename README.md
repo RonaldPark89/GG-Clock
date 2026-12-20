@@ -8,6 +8,24 @@ Samsung phones don't get the Pixel-only alarm/DND sync with Pixel Watch. SyncClo
 replaces the phone's clock app and ships a matching Wear OS app, so both devices
 share the same alarms, timers, and DND state.
 
+## Design
+
+Design direction for the round watch UI and a matching phone app. These are
+mockups: the watch UI in this branch is partway there, and the phone redesign
+is not built yet. Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
+rendered with headless Chrome).
+
+- **Same three sections, same order** on both devices: Timer → Alarm → Do Not Disturb.
+- **Color means feature**: orange for timers, blue for alarms, purple for DND and sleep/bedtime.
+- **One way to set time**: timers and alarms share a three-column time wheel.
+  Tap a column, then turn the crown (watch) or swipe (phone).
+
+![Watch mockups](docs/design/watch.png)
+
+![Phone mockups](docs/design/phone.png)
+
+![One way to set time](docs/design/time-setting.png)
+
 ## Modules
 
 | Module   | What it is |

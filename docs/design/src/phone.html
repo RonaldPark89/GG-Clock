@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="mockups.css">
+<style>body{width:1360px;height:1840px}</style></head><body>
+<div class="sheet"><h1>SyncClock · Phone</h1>
+<div class="sub">Same three tabs and order as the watch: Timer → Alarm → DND. Same colors, round controls, and progress rings.</div>
+<div class="grid" id="g"></div></div>
+<script src="mockups.js"></script>
+<script>render('#g', [
+  [phone.timer(), 'Timer tab', 'Running timer in a ring, presets and Custom below, other timers as cards.'],
+  [phone.alarm(), 'Alarm tab', 'Next alarm in a ring, alarms as pill cards with switches.'],
+  [phone.dnd(), 'DND tab', 'DND and sleep mode as big round toggles, plus sync and permission status.'],
+  [phone.setTimer(), 'Set timer', 'The time wheel from the watch, larger. Swipe a column up or down.'],
+  [phone.setAlarm(), 'Set alarm', 'Same wheel with AM/PM, repeat days, and vibrate.'],
+  [phone.ringing(), 'Ringing', 'Big snooze and dismiss buttons. Rings on the watch at the same time.'],
+], 3);</script></body></html>
