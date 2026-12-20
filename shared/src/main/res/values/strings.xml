@@ -75,4 +75,15 @@
     <string name="deleted">Deleted</string>
     <string name="alarm_turned_off">Alarm turned off</string>
     <string name="saved">Saved</string>
+    <string name="next_alarm">Next alarm</string>
+    <string name="custom_timer">Custom</string>
+    <string name="dnd_short">Do Not Disturb</string>
+    <string name="bedtime_short">Bedtime</string>
+    <string name="synced_with_phone">Synced with phone</string>
+    <string name="timer_position">Timer %1$d/%2$d</string>
+    <string name="all_sync_ok">DND sync ✓ · Bedtime sync ✓</string>
+    <string name="no_alarms_short">No alarms</string>
+    <string name="alarms_off">All alarms off</string>
+    <string name="hint_pause_hold_delete">Tap: pause · Hold: delete</string>
+    <string name="hint_resume_hold_delete">Paused · tap: resume · hold: delete</string>
 </resources>

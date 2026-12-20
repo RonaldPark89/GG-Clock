@@ -112,7 +112,7 @@ object BedtimeSync {
         runCatching { Settings.Global.getInt(context.contentResolver, GLOBAL_WATCH_BEDTIME, 0) == 1 }
             .getOrDefault(false)
 
-    private fun setWatchBedtime(context: Context, on: Boolean) {
+    fun setWatchBedtime(context: Context, on: Boolean) {
         if (!canControlWatchBedtime(context)) {
             Log.w(TAG, "WRITE_SECURE_SETTINGS not granted; cannot set bedtime mode")
             return

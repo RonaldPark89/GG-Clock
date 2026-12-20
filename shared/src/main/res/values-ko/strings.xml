@@ -75,4 +75,15 @@
     <string name="deleted">삭제했습니다</string>
     <string name="alarm_turned_off">알람을 껐습니다</string>
     <string name="saved">저장했습니다</string>
+    <string name="next_alarm">다음 알람</string>
+    <string name="custom_timer">직접</string>
+    <string name="dnd_short">방해금지</string>
+    <string name="bedtime_short">취침 모드</string>
+    <string name="synced_with_phone">휴대폰과 동기화됨</string>
+    <string name="timer_position">타이머 %1$d/%2$d</string>
+    <string name="all_sync_ok">방해금지 동기화 ✓ · 취침 동기화 ✓</string>
+    <string name="no_alarms_short">알람 없음</string>
+    <string name="alarms_off">켜진 알람 없음</string>
+    <string name="hint_pause_hold_delete">탭: 일시정지 · 길게: 삭제</string>
+    <string name="hint_resume_hold_delete">일시정지됨 · 탭: 재개 · 길게: 삭제</string>
 </resources>

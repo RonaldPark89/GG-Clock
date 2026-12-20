@@ -34,6 +34,7 @@ import com.ronald.syncclock.shared.timer.TimerStore
 import com.ronald.syncclock.wear.alarm.AlarmEdits
 import com.ronald.syncclock.wear.alarm.AlarmReplica
 import com.ronald.syncclock.wear.ui.AlarmEditActions
+import com.ronald.syncclock.wear.ui.StatusActions
 import com.ronald.syncclock.wear.ui.WatchStatus
 import com.ronald.syncclock.wear.ui.WatchTimerActions
 import com.ronald.syncclock.wear.ui.WearApp
@@ -80,6 +81,10 @@ class MainActivity : ComponentActivity() {
                     toggle = { timer -> toggleTimer(timer.id) },
                     addMinute = TimerStore::addMinute,
                     remove = TimerStore::remove,
+                ),
+                statusActions = StatusActions(
+                    toggleDnd = ::toggleDnd,
+                    toggleBedtime = ::toggleBedtime,
                 ),
             )
         }
@@ -135,5 +140,31 @@ class MainActivity : ComponentActivity() {
             TimerStatus.PAUSED -> TimerStore.resume(id)
             TimerStatus.RINGING -> TimerStore.remove(id)
         }
+    }
+
+    /** DND on the watch; the listener service then sends the change to the phone. */
+    private fun toggleDnd() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) {
+            Toast.makeText(this, getString(R.string.dnd_permission_needed), Toast.LENGTH_LONG).show()
+            return
+        }
+        val on = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+        runCatching {
+            nm.setInterruptionFilter(
+                if (on) NotificationManager.INTERRUPTION_FILTER_ALL else NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            )
+        }
+        refreshStatus()
+    }
+
+    /** Watch bedtime mode; the listener service's observer sends it to the phone. */
+    private fun toggleBedtime() {
+        if (!BedtimeSync.canControlWatchBedtime(this)) {
+            Toast.makeText(this, getString(R.string.bedtime_permission_needed), Toast.LENGTH_LONG).show()
+            return
+        }
+        BedtimeSync.setWatchBedtime(this, !BedtimeSync.isWatchBedtimeOn(this))
+        refreshStatus()
     }
 }
