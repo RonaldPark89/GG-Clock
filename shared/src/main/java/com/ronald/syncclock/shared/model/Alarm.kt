@@ -20,4 +20,6 @@ data class Alarm(
     val vibrate: Boolean = true,
     /** Epoch millis of a pending snooze, or null when not snoozed. */
     val snoozedUntil: Long? = null,
+    /** An AlarmSounds id; "system" is the device's own alarm sound. */
+    val sound: String = "system",
 )

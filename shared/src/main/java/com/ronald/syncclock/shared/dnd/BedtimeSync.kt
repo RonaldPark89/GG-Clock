@@ -78,7 +78,7 @@ object BedtimeSync {
         // Remember it first so the resulting local change isn't sent back.
         prefs(context).edit { putBoolean(KEY_LAST_KNOWN, state.active) }
         if (current == state.active) return
-        if (isWatch(context)) setWatchBedtime(context, state.active) else toggleSamsungSleepMode(context)
+        if (isWatch(context)) setWatchBedtime(context, state.active) else togglePhoneSleepMode(context)
     }
 
     // ---- phone ----
@@ -92,7 +92,8 @@ object BedtimeSync {
     /** Needed to start the Samsung activity while SyncClock is in the background. */
     fun canControlPhoneSleepMode(context: Context): Boolean = Settings.canDrawOverlays(context)
 
-    private fun toggleSamsungSleepMode(context: Context) {
+    /** Starts or stops Samsung sleep mode (it's a toggle). */
+    fun togglePhoneSleepMode(context: Context) {
         val intent = Intent()
             .setComponent(samsungShortcutActivity)
             .putExtra("EXTRA_KEY_ROUTINE_UUID", SAMSUNG_SLEEP_MODE_UUID)
@@ -112,7 +113,7 @@ object BedtimeSync {
         runCatching { Settings.Global.getInt(context.contentResolver, GLOBAL_WATCH_BEDTIME, 0) == 1 }
             .getOrDefault(false)
 
-    private fun setWatchBedtime(context: Context, on: Boolean) {
+    fun setWatchBedtime(context: Context, on: Boolean) {
         if (!canControlWatchBedtime(context)) {
             Log.w(TAG, "WRITE_SECURE_SETTINGS not granted; cannot set bedtime mode")
             return

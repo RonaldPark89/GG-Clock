@@ -60,7 +60,7 @@ object RingNotifications {
                 .setContentText(ringing.timer.label.ifBlank { TimerFormat.duration(ringing.timer.durationMs) })
                 .addAction(0, context.getString(R.string.plus_one_minute), service(3, RingService.addMinuteIntent(context)))
                 .addAction(0, context.getString(R.string.dismiss), service(2, RingService.dismissIntent(context)))
-            null -> builder.setContentTitle("SyncClock")
+            null -> builder.setContentTitle(context.applicationInfo.loadLabel(context.packageManager))
         }
         return builder.build()
     }

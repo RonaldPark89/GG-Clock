@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="mockups.css">
+<style>body{width:1580px;height:930px}</style></head><body>
+<div class="sheet"><h1>SyncClock · Pixel Watch</h1>
+<div class="sub">Three pages, swiped left and right: Timer → Alarm → Do Not Disturb. Orange is timers, blue is alarms, purple is modes.</div>
+<div class="grid" id="g"></div></div>
+<script src="mockups.js"></script>
+<script>render('#g', [
+  [watch.timerHome(), '1 · Timer', 'First page. Presets start a timer at once; Custom opens the time wheel.'],
+  [watch.timerRun(), '1 · Timer running', 'Ring shows time left. Tap to pause, hold to delete. Crown moves between timers.'],
+  [watch.alarmHome(), '2 · Alarm', 'Next alarm up top, list below. + appears at the end of the list.'],
+  [watch.dnd(), '3 · Do Not Disturb', 'Tap a circle to switch DND or bedtime mode. The phone follows.'],
+  [watch.setTimer(), 'Set timer', 'Time wheel: tap a column, turn the crown. Quick add below.'],
+  [watch.setAlarm(), 'Set alarm', 'Same time wheel; AM/PM takes the third column. Repeat days below.'],
+  [watch.ringing(), 'Ringing', 'Snooze or dismiss. The other device stops too.'],
+], 4);</script></body></html>

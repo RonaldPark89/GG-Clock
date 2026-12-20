@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.ronald.syncclock.wear"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Must match the phone app so the Data Layer pairs them.
@@ -55,7 +55,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
-    implementation(libs.wear.compose.material)
+    implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.compose.navigation)
 

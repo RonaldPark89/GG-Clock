@@ -1,3 +1,8 @@
 <resources>
-    <style name="Theme.SyncClock" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Dark, to match the watch; the window background avoids a white flash at launch. -->
+    <style name="Theme.SyncClock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

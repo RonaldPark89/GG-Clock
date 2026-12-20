@@ -1,12 +1,32 @@
-# SyncClock
+# GG Clock
 
-**English** | [한국어](README.ko.md)
+Shown as **GG Clock** in English and **개굴** in Korean (Galaxy + Google). The code and package still use the name SyncClock.
+
+**English** | [한국어](README.ko.md) · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89)
 
 Galaxy phone + Pixel Watch clock app with alarm, timer, Do Not Disturb, and sleep/bedtime mode sync.
 
 Samsung phones don't get the Pixel-only alarm/DND sync with Pixel Watch. SyncClock
 replaces the phone's clock app and ships a matching Wear OS app, so both devices
 share the same alarms, timers, and DND state.
+
+## Design
+
+Design for the round watch UI and the matching phone app. Both apps now follow
+these mockups (small details differ, e.g. the phone's alarm editor also has a
+label field). Sources are in [`docs/design/src`](docs/design/src) (HTML/CSS,
+rendered with headless Chrome).
+
+- **Same three sections, same order** on both devices: Timer → Alarm → Do Not Disturb.
+- **Color means feature**: orange for timers, blue for alarms, purple for DND and sleep/bedtime.
+- **One way to set time**: timers and alarms share a three-column time wheel.
+  Tap a column, then turn the crown (watch) or swipe (phone).
+
+![Watch mockups](docs/design/watch.png)
+
+![Phone mockups](docs/design/phone.png)
+
+![One way to set time](docs/design/time-setting.png)
 
 ## Modules
 
@@ -121,6 +141,19 @@ adb -s <serial> logcat -s SyncClock/Dnd
 ```
 
 Toggle DND on either device; the other should follow within a second or two.
+
+## Alarm sounds
+
+Each alarm can ring with the device's alarm sound or one of six frog sounds
+(set in the phone app's alarm editor; new alarms start with *Croaking frog*).
+The frog sounds are edited Pixabay recordings under the Pixabay Content
+License, not this project's license; see [tools/sounds/CREDITS.md](tools/sounds/CREDITS.md).
+
+## Support
+
+GG Clock is free and open source. If it's useful to you, you can support its
+development on [GitHub Sponsors](https://github.com/sponsors/RonaldPark89).
+The phone app links there too (DND tab → Support GG Clock).
 
 ## Roadmap
 

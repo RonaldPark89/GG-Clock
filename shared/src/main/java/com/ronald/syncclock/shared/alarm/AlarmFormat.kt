@@ -36,7 +36,24 @@ object AlarmFormat {
         days.size == 7 -> if (ko) "매일" else "Every day"
         days == weekdays -> if (ko) "평일" else "Weekdays"
         days == weekend -> if (ko) "주말" else "Weekends"
-        else -> days.sorted().joinToString(", ") { dayName(it, ko) }
+        else -> compressDays(days.sorted(), ko)
+    }
+
+    /** Runs of three or more days become a range: {1,3,4,5} → "Mon, Wed–Fri". */
+    private fun compressDays(sorted: List<Int>, ko: Boolean): String {
+        val parts = mutableListOf<String>()
+        var i = 0
+        while (i < sorted.size) {
+            var j = i
+            while (j + 1 < sorted.size && sorted[j + 1] == sorted[j] + 1) j++
+            if (j - i >= 2) {
+                parts += "${dayName(sorted[i], ko)}–${dayName(sorted[j], ko)}"
+            } else {
+                (i..j).forEach { parts += dayName(sorted[it], ko) }
+            }
+            i = j + 1
+        }
+        return parts.joinToString(", ")
     }
 
     /** "8시간 30분 후에 울립니다" / "Rings in 8 hr 30 min". */

@@ -29,6 +29,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.ronald.syncclock.phone.alarm.AlarmRepository
+import com.ronald.syncclock.phone.ui.AlarmActions
+import com.ronald.syncclock.phone.ui.DndActions
 import com.ronald.syncclock.phone.ui.PhoneStatus
 import com.ronald.syncclock.phone.ui.SyncClockApp
 import com.ronald.syncclock.phone.ui.SyncClockTheme
@@ -40,6 +42,8 @@ import com.ronald.syncclock.shared.dnd.DndSync
 import com.ronald.syncclock.shared.model.Alarm
 import com.ronald.syncclock.shared.timer.TimerStore
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import com.google.android.gms.wearable.Wearable
 
 class MainActivity : ComponentActivity() {
     private var status by mutableStateOf(
@@ -79,15 +83,22 @@ class MainActivity : ComponentActivity() {
                     alarms = alarms,
                     timers = timers.timers,
                     status = status,
-                    onSaveAlarm = { saveAlarm(it.copy(enabled = true)) },
-                    onToggleAlarm = { alarm, enabled -> saveAlarm(alarm.copy(enabled = enabled)) },
-                    onDeleteAlarm = { AlarmRepository.delete(it) },
+                    alarmActions = AlarmActions(
+                        save = { saveAlarm(it.copy(enabled = true)) },
+                        toggle = { alarm, enabled -> saveAlarm(alarm.copy(enabled = enabled)) },
+                        delete = { AlarmRepository.delete(it) },
+                    ),
                     timerActions = timerActions,
-                    onOpenNotificationAccess = ::openNotificationAccess,
-                    onOpenFullScreenSettings = ::openFullScreenSettings,
-                    onSyncDndNow = ::syncDndNow,
-                    onOpenOverlaySettings = ::openOverlaySettings,
-                    onRequestBatteryExemption = ::requestBatteryExemption,
+                    dndActions = DndActions(
+                        toggleDnd = ::toggleDnd,
+                        toggleSleepMode = { BedtimeSync.togglePhoneSleepMode(this) },
+                        openNotificationAccess = ::openNotificationAccess,
+                        openOverlaySettings = ::openOverlaySettings,
+                        requestBatteryExemption = ::requestBatteryExemption,
+                        openFullScreenSettings = ::openFullScreenSettings,
+                        syncNow = ::syncDndNow,
+                        openSponsor = { startActivity(Intent(Intent.ACTION_VIEW, SPONSOR_URL.toUri())) },
+                    ),
                 )
             }
         }
@@ -123,7 +134,29 @@ class MainActivity : ComponentActivity() {
             sleepModeOn = BedtimeSync.isPhoneSleepModeOn(this),
             canControlSleepMode = BedtimeSync.canControlPhoneSleepMode(this),
             batteryUnrestricted = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+            watchConnected = status.watchConnected,
         )
+        lifecycleScope.launch {
+            val connected = runCatching { Wearable.getNodeClient(this@MainActivity).connectedNodes.await().isNotEmpty() }
+                .getOrNull()
+            status = status.copy(watchConnected = connected)
+        }
+    }
+
+    /** Phone DND; the listener service then sends the change to the watch. */
+    private fun toggleDnd() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) {
+            openNotificationAccess()
+            return
+        }
+        val on = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+        runCatching {
+            nm.setInterruptionFilter(
+                if (on) NotificationManager.INTERRUPTION_FILTER_ALL else NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            )
+        }
+        refreshStatus()
     }
 
     /** Saves an edit or toggle; clears any pending snooze and says when it will ring. */
@@ -183,5 +216,9 @@ class MainActivity : ComponentActivity() {
             DndSync.onLocalChange(applicationContext, status.dndFilter, force = true)
             BedtimeSync.onLocalChange(applicationContext, force = true)
         }
+    }
+
+    companion object {
+        private const val SPONSOR_URL = "https://github.com/sponsors/RonaldPark89"
     }
 }

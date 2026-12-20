@@ -1,16 +1,32 @@
-<!-- The alarm glyph, scaled into the adaptive icon's 66dp safe zone. -->
+<!-- 개굴 / GG Clock mark: a frog whose face is a half-and-half clock dial.
+     Left half mint, right half sage (Galaxy + Google), hands at 10:10. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="2.5"
-        android:scaleY="2.5"
-        android:translateX="24"
-        android:translateY="24">
+        android:pivotX="54"
+        android:pivotY="56"
+        android:scaleX="0.85"
+        android:scaleY="0.85">
+        <!-- Eye bumps -->
+        <path android:fillColor="#FF9EE6C4" android:pathData="M38,20.5a10.5,10.5 0 1,1 0,21a10.5,10.5 0 1,1 0,-21z" />
+        <path android:fillColor="#FF5FBF92" android:pathData="M70,20.5a10.5,10.5 0 1,1 0,21a10.5,10.5 0 1,1 0,-21z" />
+        <!-- Dial: left half mint, right half sage -->
+        <path android:fillColor="#FF9EE6C4" android:pathData="M54,29A31,31 0 0,0 54,91Z" />
+        <path android:fillColor="#FF5FBF92" android:pathData="M54,29A31,31 0 0,1 54,91Z" />
+        <!-- Eyes: white with black pupils and a small highlight -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M38,23.5a7,7 0 1,1 0,14a7,7 0 1,1 0,-14zM70,23.5a7,7 0 1,1 0,14a7,7 0 1,1 0,-14z" />
+        <path android:fillColor="#FF0B0F0D" android:pathData="M39,27.4a3.8,3.8 0 1,1 0,7.6a3.8,3.8 0 1,1 0,-7.6zM71,27.4a3.8,3.8 0 1,1 0,7.6a3.8,3.8 0 1,1 0,-7.6z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M40.2,28.2a1.2,1.2 0 1,1 0,2.4a1.2,1.2 0 1,1 0,-2.4zM72.2,28.2a1.2,1.2 0 1,1 0,2.4a1.2,1.2 0 1,1 0,-2.4z" />
+        <!-- Hands at 10:10, in the background colour -->
         <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M22,5.72l-4.6,-3.86 -1.29,1.53 4.6,3.86L22,5.72zM7.88,3.39L6.6,1.86 2,5.71l1.29,1.53 4.59,-3.85zM12.5,8L11,8v6l4.75,2.85 0.75,-1.23 -4,-2.37L12.5,8zM12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z" />
+            android:strokeColor="#FF0F1F17"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M54,60L42,53M54,60L71,50" />
+        <!-- Centre -->
+        <path android:fillColor="#FFF3EBD3" android:pathData="M54,55a5,5 0 1,1 0,10a5,5 0 1,1 0,-10z" />
     </group>
 </vector>

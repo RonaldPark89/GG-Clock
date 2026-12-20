@@ -1,12 +1,31 @@
-# SyncClock
+# 개굴 (GG Clock)
 
-[English](README.md) | **한국어**
+한국어로는 **개굴**, 영어로는 **GG Clock**으로 표시됩니다 (Galaxy + Google). 코드와 패키지 이름은 그대로 SyncClock입니다.
+
+[English](README.md) | **한국어** · [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RonaldPark89)
 
 갤럭시 폰과 픽셀워치에서 알람, 타이머, 방해금지, 수면/취침 모드를 함께 동기화하는 시계 앱입니다.
 
 픽셀워치의 알람·방해금지 연동은 픽셀 폰 전용이라 삼성 폰에서는 동작하지 않습니다. SyncClock은
 폰의 시계 앱을 대신하고 짝이 되는 Wear OS 앱을 함께 제공해서, 두 기기가 같은 알람, 타이머,
 방해금지 상태를 공유하게 합니다.
+
+## 디자인
+
+원형 워치 화면과, 여기에 맞춘 폰 앱의 디자인입니다. 이제 두 앱 모두 이 시안대로 구현돼 있습니다
+(폰 알람 편집에 라벨 입력이 더 있는 등 작은 차이는 있어요). 시안 이미지는 영어로 만들었고, 원본은
+[`docs/design/src`](docs/design/src)에 있습니다(HTML/CSS를 헤드리스 Chrome으로 렌더링).
+
+- **두 기기 모두 같은 세 구역, 같은 순서**: 타이머 → 알람 → 방해금지.
+- **색이 기능을 뜻함**: 주황은 타이머, 파랑은 알람, 보라는 방해금지와 수면/취침 모드.
+- **시간 설정은 한 가지 방식**: 타이머와 알람이 같은 3칸 숫자 휠을 씁니다. 칸을 탭한 뒤
+  워치는 크라운을 돌리고, 폰은 위아래로 스와이프합니다. 셋째 칸은 타이머면 초, 알람이면 AM/PM입니다.
+
+![워치 시안](docs/design/watch.png)
+
+![폰 시안](docs/design/phone.png)
+
+![시간 설정 통일안](docs/design/time-setting.png)
 
 ## 모듈
 
@@ -123,6 +142,18 @@ adb -s <시리얼> logcat -s SyncClock/Dnd
 ```
 
 어느 쪽에서든 방해금지를 켜거나 끄면, 1~2초 안에 다른 기기도 따라 바뀌어야 합니다.
+
+## 알람음
+
+알람마다 기기 기본 알람음이나 개구리 소리 6가지 중 하나를 고를 수 있습니다(폰 앱의 알람 편집에서
+설정, 새 알람은 *개굴개굴*로 시작). 개구리 소리는 Pixabay 녹음을 편집한 것으로, 이 프로젝트의
+라이선스가 아니라 Pixabay Content License를 따릅니다. 출처는
+[tools/sounds/CREDITS.md](tools/sounds/CREDITS.md)에 있습니다.
+
+## 후원
+
+개굴은 무료 오픈소스입니다. 도움이 됐다면 [GitHub Sponsors](https://github.com/sponsors/RonaldPark89)로
+개발을 후원할 수 있어요. 폰 앱에서도 갈 수 있습니다(방해금지 탭 → 개굴 후원하기).
 
 ## 로드맵
 
